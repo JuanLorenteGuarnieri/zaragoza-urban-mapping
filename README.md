@@ -1,17 +1,29 @@
 # Zaragoza Urban Mapping
 
-**Offline-first urban capture and reconstruction — development release 0.5.1**
+**Offline-first urban capture and reconstruction — development release 0.7.0**
 
 This repository is an engineering project for progressively building a metric,
 3D, game-oriented model of Zaragoza from pedestrian mobile captures, anchored
 to official geospatial references such as PNOA-LiDAR where available.
 
-> **Current state:** UCP lifecycle, PNOA inventory/audit and versioned map-release
-packaging run on the workstation; core C++ tile indexing and keyframe scoring
-are implemented and tested. Android contains a device-profile probe, UCP writer
-and raw IMU recorder, but has not yet been built or validated on the target
-phone. Camera capture, GNSS, VIO/SLAM, georeferencing, photogrammetry, PNOA
-point-cloud processing against real source tiles, metric georeferencing, and map fusion remain under development.
+> **Current state (0.7.0-dev):** The Android source contains a manual Camera2
+still-capture workflow, raw calibrated/uncalibrated IMU recording, optional
+GPS-provider logging, UCP 0.2.0 writing, interruption recovery and ZIP export.
+The APK compiles cleanly with Gradle 8.13 + Android SDK 35 and has been built
+as `app-debug.apk`. The supplied Vivo V2109 profile reports rear-camera
+timestamp source `unknown`, so direct camera/IMU/GNSS temporal fusion remains
+blocked. Permissions on the device now grant `HIGH_SAMPLING_RATE_SENSORS`
+normally; if recording fails with that permission missing, request it in the
+app manifest or via system settings. The workstation can safely import,
+validate and diagnose exported UCP sessions, including JPEG header dimensions,
+frame/sample cadence, GNSS accuracy and clock-domain comparability. The
+analyser deliberately does not infer a clock mapping for UNKNOWN camera
+timestamps. Optional Pillow-based image diagnostics report relative sharpness,
+luminance and duplicate candidates without deleting frames. Windows symlink
+permission errors (WinError 1314) are resolved when running with sufficient
+privilege. VIO/SLAM, calibration, automatic keyframes, georeferencing,
+photogrammetry, fusion and mobile map activation remain future work or external
+validation gates.
 
 ## System goals
 
@@ -74,45 +86,40 @@ LAS 1.4 extended point counts by return. It does not decode LAZ chunks or claim
 to validate point coordinates. See
 [`docs/19-las-laz-header-inspection.md`](docs/19-las-laz-header-inspection.md).
 
-### First real PNOA tile: Zaragoza 673-4613 (new)
+### First real PNOA tile: Zaragoza 672-4613 (decoded)
 
-A real user-supplied LAZ tile has now been audited:
+A real user-supplied PNOA LAZ tile has been fully audited and decoded:
 
-- 9,457,739 declared points, LAS 1.4 point format 8.
-- Horizontal CRS EPSG:25830, extent approximately 1 × 1 km.
-- Header-derived mean density 9.458 points/m².
-- 3 VLRs, including OGC Coordinate System WKT record 2112.
-- A 100-cell 100 m management grid and RFC 7946 footprint are generated.
-- Vertical reference is recorded from the external IGN PNOA specification
-  (orthometric, EGM2008-REDNAP), not inferred from the 2D WKT.
+- File: `PNOA_2023_ARA_672-4613_H30_NPC02.laz` (~73 MB)
+- Horizontal CRS: EPSG:25830; extent approximately 1 × 1 km
+- Header-derived mean density: ~9.08 points/m²
+- 3 VLRs, including OGC Coordinate System WKT record 2112
+- Classification distribution (decoded): Ground ~38.95%, Building ~12.50%,
+  High vegetation ~12.35%, Overlap ~29.64%, Unclassified ~1.33%
+- Decoded products in `data/processed/pnoa/zaragoza_672-4613/decoded_001/`:
+  `preview_sample.ply`, `density.tif`, `ground_min_raw.tif`,
+  `classification_counts.csv`, `return_counts.csv`
 
-The raw 78 MB LAZ is not included in the repository. Copy it to
-`data/third_party/pnoa/` and run the header-only audit:
-
-```bash
-python scripts/process_laz_tile.py inspect \
-  data/third_party/pnoa/PNOA_2023_ARA_673-4613_H30_NPC02.laz \
-  data/processed/pnoa/zaragoza_673-4613/audit_001
-```
-
-For full point-record analysis, install the optional dependencies and run the
-chunked decoder:
+The tile was decoded successfully with laspy/lazrs on this workstation:
 
 ```bash
-python -m pip install -r requirements-lidar.txt
 python scripts/process_laz_tile.py decode \
-  data/third_party/pnoa/PNOA_2023_ARA_673-4613_H30_NPC02.laz \
-  data/processed/pnoa/zaragoza_673-4613/decoded_001 \
+  data/third_party/pnoa/PNOA_2023_ARA_672-4613_H30_NPC02.laz \
+  data/processed/pnoa/zaragoza_672-4613/decoded_001 \
   --chunk-size 500000 --preview-points 250000 \
   --density-resolution 10 --ground-resolution 0.5
 ```
 
-It is designed to output a sampled RGB PLY, actual class/return histograms,
-10 m point-density GeoTIFF and 0.5 m raw ground-class raster (no interpolation).
-**The real LAZ point stream has not yet been decoded in this sandbox** because
-the lazrs/PDAL decoder dependencies could not be installed here. Therefore no
-real classification counts, density raster, ground raster or 3D cloud preview
-are included yet. The included PNG is only a diagram of the file extent.
+Header-only audit can be run without the optional decoder:
+
+```bash
+python scripts/process_laz_tile.py inspect \
+  data/third_party/pnoa/PNOA_2023_ARA_672-4613_H30_NPC02.laz \
+  data/processed/pnoa/zaragoza_672-4613/audit_001
+```
+
+The raw 73 MB LAZ is not included in the repository. Copy it to
+`data/third_party/pnoa/` and verify its SHA-256 before decoding.
 
 #### Windows 11 / PowerShell setup
 
@@ -139,8 +146,14 @@ Read [`docs/24-first-real-pnoa-tile.md`](docs/24-first-real-pnoa-tile.md).
 ### C++ core tools
 
 ```bash
+# Native generator (Visual Studio, Make, etc.)
 cmake -S . -B build -DURBAN_BUILD_TESTS=ON -DCMAKE_BUILD_TYPE=Release
 cmake --build build --parallel
+ctest --test-dir build --output-on-failure
+
+# Ninja generator (Windows example)
+cmake -S . -B build -G Ninja -DCMAKE_MAKE_PROGRAM=C:\Android\ninja\ninja.exe -DURBAN_BUILD_TESTS=ON
+<path-to-ninja>\ninja.exe -C build
 ctest --test-dir build --output-on-failure
 
 # Example: find a tile using an explicit EPSG:25830 grid.
@@ -232,28 +245,102 @@ python scripts/map_delta.py apply data/releases/v1 data/exports/v1-v2.delta data
 See [`docs/23-incremental-map-updates.md`](docs/23-incremental-map-updates.md).
 The Android-side installer and rollback UI remain pending device integration.
 
-### Android: device profile and capture primitives
+### Android: UrbanCapture field recorder
 
-Open `apps/android/urban-capture/` in Android Studio. The current launch screen
-collects Camera2 and sensor capabilities and can export `device_profile.json`.
-The project also contains a UCP writer, an accelerometer/gyroscope recorder,
-a testable capture-session state machine and a keyframe-scoring policy. The
-state machine is not yet wired to Camera2, and the scoring policy still needs
-real image-derived metrics. The manual Camera2 capture UI and GNSS logger are
-not yet wired into the app.
+Open `apps/android/urban-capture/` in Android Studio. The app performs a
+foreground-only offline capture session:
 
-The Android project requires Android Studio, Android SDK 35 and a compatible
-Gradle/Android Gradle Plugin installation. No Gradle wrapper is included.
-The Android source has not yet been compiled in this development environment;
-first build and run the capability probe on the Vivo Y33s, then inspect the
-exported report before choosing image dimensions or assuming sensor rates.
+- Camera2 rear-camera preview and manual full-resolution JPEG keyframes, with
+  fallback to smaller advertised JPEG stream sizes if the preview/still
+  combination cannot be configured.
+- Calibrated and uncalibrated accelerometer/gyroscope samples with native
+  `SensorEvent.timestamp`, axes, units, accuracy and available bias estimates.
+- Optional GPS-provider fixes with both elapsed-realtime and UTC timestamps,
+  reported uncertainty, accuracy, mock flag and an explicit altitude datum.
+- UCP 0.2.0 session writing, SHA-256 integrity inventory, incomplete-session
+  recovery at app startup and Android Storage Access Framework ZIP export.
+
+This is deliberately a manual still-image capture app, not a VIO/SLAM recorder.
+The Vivo V2109 profile supplied for this project reports Camera2 timestamp
+source `unknown`; frame exposure timestamps therefore cannot yet be compared
+directly with IMU/GNSS elapsed-realtime timestamps. No timestamp alignment is
+inferred from image callback arrival time.
+
+The Android module uses compile SDK 35, min SDK 26 and Java/Kotlin 17. Build
+from PowerShell with Gradle 8.13 and Android SDK 35 (no Android Studio
+required):
+
+```powershell
+$env:ANDROID_HOME = "C:\Android\sdk"
+cd apps\android\urban-capture
+Set-Content local.properties "sdk.dir=C:/Android/sdk"
+C:\Android\gradle-8.13\bin\gradle.bat assembleDebug --no-daemon
+```
+
+The APK is built at
+`app\build\outputs\apk\debug\app-debug.apk`. Install on the Vivo V2109:
+
+```powershell
+adb install -r .\app\build\outputs\apk\debug\app-debug.apk
+```
+
+The supplied Vivo V2109 device profile reports Camera2 timestamp source
+`unknown`. If starting a capture session fails with
+`HIGH_SAMPLING_RATE_SENSORS` permission missing, grant that normal permission
+through system settings or add it to the app manifest.
+
+Android device testing remains unverified outside the user's own device. The
+Android SDK is not bundled; install compile SDK 35 and build-tools separately
+if not already present.
+
+### Workstation: import Android capture ZIP
+
+Copy the exported ZIP to the workstation and import it directly. Extraction is
+performed in a staging directory; path traversal, symlinks, duplicate paths,
+encrypted entries, oversized archives and UCP validation errors are rejected.
+The destination is published only after validation succeeds.
+
+```powershell
+python scripts\urban_mapper.py import-session-zip `
+  .\data\incoming\session_20261211.zip `
+  .\data\raw\session_20261211
+
+python scripts\urban_mapper.py inspect-session .\data\raw\session_20261211
+python scripts\urban_mapper.py validate-session .\data\raw\session_20261211
+```
+
+The import command accepts both Android's `<session-name>/...` ZIP layout and
+flat UCP ZIPs. Recovered/incomplete UCP sessions can be imported for diagnosis,
+but remain labelled `incomplete`; a successful ZIP import is not a substitute
+for a successful field capture.
+
+Run the new session analyser immediately after import:
+
+```powershell
+python scripts\urban_mapper.py analyze-session .\data\raw\session_20261211
+python scripts\urban_mapper.py analyze-session .\data\raw\session_20261211 `
+  --output .\data\processed\session_20261211_analysis.json
+
+# Optional pixel-level sharpness/exposure and duplicate-candidate metrics
+python -m pip install -r requirements-image.txt
+
+# Faster header/timing diagnostics without decoding pixels
+python scripts\urban_mapper.py analyze-session .\data\raw\session_20261211 --skip-image-pixels
+```
+
+It reports actual JPEG header dimensions, capture-result pairing, image and
+IMU timing statistics, GNSS accuracy distributions, elapsed-realtime overlap,
+optional per-image sharpness/exposure diagnostics and duplicate-image candidates,
+and explicit processing gates. It does not modify the source UCP and refuses
+to write a report inside it. Read
+[`docs/26-ucp-session-analysis.md`](docs/26-ucp-session-analysis.md).
 
 ## Repository map
 
 ```text
-apps/android/urban-capture/     Android device probe and capture components
+apps/android/urban-capture/     Android Camera2 + IMU + GNSS UCP field recorder
 apps/desktop/urban-mapper/       C++ workstation diagnostics
-python/urban_mapping/            Python UCP, LAS/LAZ inspection, PNOA and map-release tools
+python/urban_mapping/            Python UCP archive import/validation/analysis, LAS/LAZ, PNOA and map-release tools
 libs/urban_core/                 Shared C++ domain and geometry algorithms
 schemas/                         Versioned JSON Schema contracts
 examples/                        Clearly synthetic UCP examples
@@ -287,7 +374,9 @@ The CI workflow runs these checks alongside the C++ build and CTest suite.
 
 ## Recommended next development milestone
 
-Complete and validate a manual Camera2 capture workflow on the Vivo Y33s that
-writes image frames and IMU samples into a closed UCP, then add a GNSS stream
-and a repeatable calibration procedure. Only after this on-device data contract
-is proven should the project integrate VIO/SLAM and photogrammetry dependencies.
+Capture a short stationary session and a controlled walking segment on the
+Vivo, export each UCP ZIP, and review `analyze-session` reports. Use the actual
+sensor intervals, JPEG dimensions and GNSS accuracy to decide the next device
+experiments. Camera/IMU time alignment remains blocked while Camera2 reports
+`unknown`; do not integrate VIO until the synchronization experiment and
+intrinsic/extrinsic calibration are established.

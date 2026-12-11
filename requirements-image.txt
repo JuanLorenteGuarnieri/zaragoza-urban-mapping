@@ -1,0 +1,4 @@
+# Optional pixel-level JPEG diagnostics for `urban_mapper.py analyze-session`.
+# Core UCP validation and header inspection work without these packages.
+Pillow>=10,<13
+numpy>=1.26,<3

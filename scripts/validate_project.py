@@ -31,9 +31,12 @@ def main() -> int:
             failures.append(f"JSON syntax {path.relative_to(ROOT)}: {exc}")
 
     contract_pairs = [
-        ("schemas/ucp/manifest.schema.json", "examples/ucp-session/manifest.json"),
-        ("schemas/ucp/frame-index.schema.json", "examples/ucp-session/metadata/frame_index.json"),
-        ("schemas/ucp/sensor-status.schema.json", "examples/ucp-session/sensors/sensor_status.json"),
+        ("schemas/ucp/manifest-v0.1.schema.json", "examples/ucp-session/manifest.json"),
+        ("schemas/ucp/frame-index-v0.1.schema.json", "examples/ucp-session/metadata/frame_index.json"),
+        ("schemas/ucp/sensor-status-v0.1.schema.json", "examples/ucp-session/sensors/sensor_status.json"),
+        ("schemas/ucp/manifest.schema.json", "examples/ucp-session-v0.2/manifest.json"),
+        ("schemas/ucp/frame-index.schema.json", "examples/ucp-session-v0.2/metadata/frame_index.json"),
+        ("schemas/ucp/sensor-status.schema.json", "examples/ucp-session-v0.2/sensors/sensor_status.json"),
         ("schemas/map/map-manifest.schema.json", "examples/map-release/map_manifest.json"),
         ("schemas/pnoa/tile-source-report.schema.json",
          "data/processed/pnoa/zaragoza_673-4613/source_report.json"),

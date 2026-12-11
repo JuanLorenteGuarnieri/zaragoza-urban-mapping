@@ -1,0 +1,130 @@
+{
+  "schema_version": "1.0.0",
+  "status": "decoded_and_products_written",
+  "source": {
+    "filename": "PNOA_2023_ARA_672-4613_H30_NPC02.laz",
+    "file_size_bytes": 73441745,
+    "sha256": "2cddbae98997307899ad4a148484e7a924d2c4dc9a24de4aca8782dc28a2c68c",
+    "expected_project_path": "data/third_party/pnoa/PNOA_2023_ARA_672-4613_H30_NPC02.laz",
+    "source_is_immutable": true,
+    "header_inspected": true,
+    "point_records_decoded": true
+  },
+  "decoded_point_count": 9084799,
+  "class_counts": {
+    "1": {
+      "name": "Unclassified",
+      "count": 120762,
+      "percentage": 1.329275419302067,
+      "min_z_m": 219.641,
+      "max_z_m": 249.977
+    },
+    "2": {
+      "name": "Ground",
+      "count": 3538850,
+      "percentage": 38.953531057759236,
+      "min_z_m": 219.53900000000002,
+      "max_z_m": 249.965
+    },
+    "3": {
+      "name": "Low vegetation",
+      "count": 239620,
+      "percentage": 2.637592752464859,
+      "min_z_m": 219.859,
+      "max_z_m": 250.018
+    },
+    "4": {
+      "name": "Medium vegetation",
+      "count": 234561,
+      "percentage": 2.581906325060136,
+      "min_z_m": 221.204,
+      "max_z_m": 249.68
+    },
+    "5": {
+      "name": "High vegetation",
+      "count": 1122320,
+      "percentage": 12.353823128062603,
+      "min_z_m": 222.671,
+      "max_z_m": 293.057
+    },
+    "6": {
+      "name": "Building",
+      "count": 1135381,
+      "percentage": 12.497590755722829,
+      "min_z_m": 220.99,
+      "max_z_m": 273.596
+    },
+    "7": {
+      "name": "Low point / noise",
+      "count": 430,
+      "percentage": 0.004733181218428718,
+      "min_z_m": 217.638,
+      "max_z_m": 290.298
+    },
+    "12": {
+      "name": "Overlap points",
+      "count": 2692875,
+      "percentage": 29.64154738040985,
+      "min_z_m": 217.81900000000002,
+      "max_z_m": 259.398
+    }
+  },
+  "return_counts": {
+    "1": 7155047,
+    "2": 1442087,
+    "3": 394945,
+    "4": 81020,
+    "5": 10697,
+    "6": 922,
+    "7": 81
+  },
+  "preview": {
+    "path": "preview_sample.ply",
+    "point_count": 245535,
+    "selection": "deterministic stream-stride sample",
+    "has_source_rgb": true
+  },
+  "density_raster": {
+    "path": "density.tif",
+    "resolution_m": 10.0,
+    "definition": "count of all decoded points divided by cell area"
+  },
+  "ground_raster": {
+    "path": "ground_min_raw.tif",
+    "resolution_m": 0.5,
+    "classification_code": 2,
+    "definition": "minimum observed Z of ground-class points per cell; no interpolation",
+    "is_official_mdt": false
+  },
+  "products": {
+    "classification_counts.csv": {
+      "size_bytes": 553,
+      "sha256": "f26fca4c03e781e37a344feba62655aa19f550394ae7c283cb97233ccabc6906"
+    },
+    "return_counts.csv": {
+      "size_bytes": 238,
+      "sha256": "4a2db988b08aeba313aa265cefab2df80cf3e767b86928eae06866144cc184c7"
+    },
+    "density.tif": {
+      "size_bytes": 23834,
+      "sha256": "59b187c8a72f16191f32f2c0e180ceb8daa48a569a736cf6138fa3424634a9fe"
+    },
+    "ground_min_raw.tif": {
+      "size_bytes": 7210783,
+      "sha256": "7d6c8beef5cbeb70e37457e957548cd0881bd08f06435aa1b3aef72863f24879"
+    },
+    "preview_sample.ply": {
+      "size_bytes": 6629628,
+      "sha256": "d659fad6f46d201668a4aaf40504ae9019b45eb92b81fa4e7c4636441f4555f6"
+    }
+  },
+  "validation": {
+    "decoded_count_matches_header": true,
+    "class_histogram_matches_decoded_count": true,
+    "return_histogram_matches_decoded_count": true,
+    "return_histogram_matches_las14_header": true,
+    "return_histogram_mismatches": {},
+    "decoded_coordinates_within_header_bounds": true,
+    "source_modified": false
+  }
+}

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import os
 import re
 import shutil
@@ -18,7 +19,8 @@ from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath, PureWindowsPath
 from typing import Any
 
-SUPPORTED_UCP_VERSION = "0.1.0"
+SUPPORTED_UCP_VERSION = "0.1.0"  # Version emitted by the workstation-side legacy session builder.
+SUPPORTED_UCP_VERSIONS = {"0.1.0", "0.2.0"}
 SHA256_RE = re.compile(r"^[0-9a-fA-F]{64}$")
 FRAME_KINDS = {"tracking", "keyframe", "tracking_and_keyframe"}
 
@@ -444,8 +446,10 @@ def validate_session(session_root: Path) -> ValidationReport:
     missing = sorted(required - manifest.keys())
     if missing:
         report.add("error", "manifest_missing_fields", f"Missing manifest fields: {', '.join(missing)}", "manifest.json")
-    if manifest.get("schema_version") != SUPPORTED_UCP_VERSION or manifest.get("ucp_version") != SUPPORTED_UCP_VERSION:
-        report.add("error", "unsupported_ucp_version", f"Only UCP {SUPPORTED_UCP_VERSION} is supported", "manifest.json")
+    package_version = manifest.get("ucp_version")
+    if package_version not in SUPPORTED_UCP_VERSIONS or manifest.get("schema_version") != package_version:
+        report.add("error", "unsupported_ucp_version",
+                   f"Supported UCP versions are {', '.join(sorted(SUPPORTED_UCP_VERSIONS))}", "manifest.json")
 
     session = manifest.get("session", {})
     if not isinstance(session, dict):
@@ -499,40 +503,84 @@ def validate_session(session_root: Path) -> ValidationReport:
             if not safe_frame_index_path.is_file():
                 raise ValueError("frame index path is not a regular file")
             index = _read_json(safe_frame_index_path)
-            if not isinstance(index, dict) or index.get("schema_version") != SUPPORTED_UCP_VERSION or not isinstance(index.get("frames"), list):
-                raise ValueError("frame index must contain schema_version 0.1.0 and a frames array")
+            if not isinstance(index, dict) or index.get("schema_version") != package_version or not isinstance(index.get("frames"), list):
+                raise ValueError(f"frame index schema_version must match UCP {package_version} and contain a frames array")
             frames = index["frames"]
             seen_ids: set[str] = set()
             seen_paths: set[str] = set()
             last_timestamp = -1
             first_clock_domain: str | None = None
+            unknown_camera_clock_warned = False
             for position, frame in enumerate(frames):
                 label = f"metadata/frame_index.json:frames[{position}]"
                 if not isinstance(frame, dict):
                     report.add("error", "invalid_frame_record", "frame record must be an object", label)
                     continue
                 frame_id = frame.get("frame_id")
-                timestamp = frame.get("timestamp_monotonic_ns")
                 if not isinstance(frame_id, str) or not frame_id or frame_id in seen_ids:
                     report.add("error", "duplicate_or_invalid_frame_id", "frame_id must be non-empty and unique", label)
                 else:
                     seen_ids.add(frame_id)
-                if not isinstance(timestamp, int) or timestamp < 0 or timestamp <= last_timestamp:
-                    report.add("error", "non_monotonic_frame_time", "frame timestamps must be non-negative and strictly increasing", label)
-                elif isinstance(timestamp, int):
-                    last_timestamp = timestamp
+
+                if package_version == "0.1.0":
+                    timestamp = frame.get("timestamp_monotonic_ns")
+                    clock_domain = frame.get("clock_domain")
+                    if not isinstance(timestamp, int) or timestamp < 0 or timestamp <= last_timestamp:
+                        report.add("error", "non_monotonic_frame_time", "frame timestamps must be non-negative and strictly increasing", label)
+                    elif isinstance(timestamp, int):
+                        last_timestamp = timestamp
+                    if not isinstance(clock_domain, str) or not clock_domain:
+                        report.add("error", "missing_frame_clock_domain", "clock_domain must be non-empty", label)
+                    elif first_clock_domain is None:
+                        first_clock_domain = clock_domain
+                    elif clock_domain != first_clock_domain:
+                        report.add("error", "mixed_frame_clock_domains", "all frames in this stream must use one clock domain", label)
+                else:
+                    timestamp = frame.get("camera_timestamp_ns")
+                    camera_id = frame.get("camera_id")
+                    camera_source = frame.get("camera_timestamp_source")
+                    clock_domain = frame.get("clock_domain")
+                    comparable = frame.get("elapsed_realtime_comparable")
+                    if not isinstance(timestamp, int) or timestamp <= 0 or timestamp <= last_timestamp:
+                        report.add("error", "non_monotonic_frame_time", "camera timestamps must be positive and strictly increasing within one camera stream", label)
+                    elif isinstance(timestamp, int):
+                        last_timestamp = timestamp
+                    if not isinstance(camera_source, str) or camera_source not in {"unknown", "realtime"}:
+                        report.add("error", "invalid_camera_timestamp_source", "camera_timestamp_source must be unknown or realtime", label)
+                    if not isinstance(clock_domain, str) or not clock_domain:
+                        report.add("error", "missing_frame_clock_domain", "clock_domain must be non-empty", label)
+                    if not isinstance(camera_id, str) or not camera_id:
+                        report.add("error", "invalid_frame_camera_id", "camera_id must be a non-empty string", label)
+                    if not isinstance(comparable, bool):
+                        report.add("error", "missing_clock_comparability", "elapsed_realtime_comparable must be boolean", label)
+                    elif camera_source == "realtime" and comparable is not True:
+                        report.add("error", "camera_clock_semantics_mismatch", "REALTIME camera timestamps must declare elapsedRealtime comparability", label)
+                    elif camera_source == "unknown" and comparable is not False:
+                        report.add("error", "camera_clock_semantics_mismatch", "UNKNOWN camera timestamps must not claim elapsedRealtime comparability", label)
+                    if camera_source == "realtime" and clock_domain != "android_elapsed_realtime_ns":
+                        report.add("error", "camera_clock_domain_mismatch", "REALTIME camera clock domain must be android_elapsed_realtime_ns", label)
+                    if camera_source == "unknown" and isinstance(clock_domain, str) and not clock_domain.startswith("camera2_unknown:"):
+                        report.add("error", "camera_clock_domain_mismatch", "UNKNOWN camera clock domain must start with camera2_unknown:", label)
+                    if first_clock_domain is None:
+                        first_clock_domain = clock_domain if isinstance(clock_domain, str) else None
+                    elif clock_domain != first_clock_domain:
+                        report.add("error", "mixed_frame_clock_domains", "all frames in this stream must use one camera clock domain", label)
+                    callback_elapsed = frame.get("image_callback_elapsed_realtime_ns")
+                    if callback_elapsed is not None and (not isinstance(callback_elapsed, int) or callback_elapsed < 0):
+                        report.add("error", "invalid_callback_timestamp", "image_callback_elapsed_realtime_ns must be null or a non-negative integer", label)
+                    if not isinstance(frame.get("capture_result_available"), bool):
+                        report.add("error", "invalid_capture_result_flag", "capture_result_available must be boolean", label)
+                    for orientation_field in ("sensor_orientation_degrees", "jpeg_orientation_degrees"):
+                        orientation = frame.get(orientation_field)
+                        if not isinstance(orientation, int) or orientation < 0 or orientation > 359:
+                            report.add("error", "invalid_frame_orientation", f"{orientation_field} must be an integer in [0, 359]", label)
+                    if isinstance(camera_id, str) and camera_source == "unknown" and isinstance(clock_domain, str) and not clock_domain.endswith(camera_id):
+                        report.add("error", "camera_clock_id_mismatch", "unknown camera clock domain must end with the camera ID", label)
                 if frame.get("kind") not in FRAME_KINDS:
                     report.add("error", "invalid_frame_kind", "kind is not a supported frame kind", label)
                 for dimension in ("width", "height"):
                     if not isinstance(frame.get(dimension), int) or frame.get(dimension, 0) <= 0:
                         report.add("error", "invalid_frame_dimensions", f"{dimension} must be a positive integer", label)
-                clock_domain = frame.get("clock_domain")
-                if not isinstance(clock_domain, str) or not clock_domain:
-                    report.add("error", "missing_frame_clock_domain", "clock_domain must be non-empty", label)
-                elif first_clock_domain is None:
-                    first_clock_domain = clock_domain
-                elif clock_domain != first_clock_domain:
-                    report.add("error", "mixed_frame_clock_domains", "all frames in this stream must use one clock domain", label)
                 relative_path = frame.get("relative_path")
                 if isinstance(relative_path, str):
                     if relative_path in seen_paths:
@@ -559,7 +607,7 @@ def validate_session(session_root: Path) -> ValidationReport:
 
     if frame_stream.get("available"):
         if frame_stream.get("path") != "metadata/frame_index.json":
-            report.add("error", "unexpected_frame_index_path", "frames.path must reference metadata/frame_index.json in UCP 0.1.0", "manifest.json")
+            report.add("error", "unexpected_frame_index_path", "frames.path must reference metadata/frame_index.json", "manifest.json")
         if frame_stream.get("record_count") != len(frames):
             report.add("error", "frame_count_mismatch", "frames.record_count does not match frame index length", "manifest.json")
     elif frames:
@@ -572,8 +620,119 @@ def validate_session(session_root: Path) -> ValidationReport:
                 import csv
                 csv_path = _resolve_inside(root, stream.get("path"), must_exist=True)
                 with csv_path.open("r", encoding="utf-8", newline="") as handle:
-                    rows = sum(1 for row in csv.reader(handle) if row)
-                data_rows = max(0, rows - 1)  # The first row is the stream header.
+                    reader = csv.DictReader(handle)
+                    fieldnames = reader.fieldnames or []
+                    if package_version == "0.2.0":
+                        expected_columns = (
+                            ["timestamp_ns", "sensor_type", "sensor_id", "clock_domain", "accuracy",
+                             "x", "y", "z", "bias_x", "bias_y", "bias_z", "unit"]
+                            if stream_name == "imu" else
+                            ["elapsed_realtime_ns", "clock_domain", "elapsed_realtime_uncertainty_ns", "utc_time_ms",
+                             "provider", "latitude_deg", "longitude_deg", "altitude_m", "altitude_reference",
+                             "horizontal_accuracy_m", "vertical_accuracy_m", "speed_mps", "speed_accuracy_mps",
+                             "bearing_deg", "bearing_accuracy_deg", "is_mock"]
+                        )
+                        if fieldnames != expected_columns:
+                            report.add("error", "csv_header_mismatch",
+                                       f"{stream_name} CSV columns do not match the UCP 0.2.0 contract",
+                                       str(stream.get("path")))
+                    data_rows = 0
+                    last_gnss_timestamp = -1
+                    last_imu_timestamp: dict[tuple[str, str], int] = {}
+                    for row_number, row in enumerate(reader, start=2):
+                        if not row or all(value in (None, "") for value in row.values()):
+                            continue
+                        data_rows += 1
+                        if package_version != "0.2.0" or fieldnames != expected_columns:
+                            continue
+
+                        def required_int(field: str, minimum: int = 0) -> int | None:
+                            try:
+                                value = int(row.get(field, ""))
+                            except (TypeError, ValueError):
+                                report.add("error", "csv_invalid_integer", f"{field} must be an integer", f"{stream.get('path')}:{row_number}")
+                                return None
+                            if value < minimum:
+                                report.add("error", "csv_integer_out_of_range", f"{field} must be >= {minimum}", f"{stream.get('path')}:{row_number}")
+                                return None
+                            return value
+
+                        def optional_float(field: str, minimum: float | None = None, maximum: float | None = None) -> float | None:
+                            raw = row.get(field)
+                            if raw in (None, ""):
+                                return None
+                            try:
+                                value = float(raw)
+                            except (TypeError, ValueError):
+                                report.add("error", "csv_invalid_float", f"{field} must be a finite number or empty", f"{stream.get('path')}:{row_number}")
+                                return None
+                            if not math.isfinite(value) or (minimum is not None and value < minimum) or (maximum is not None and value > maximum):
+                                report.add("error", "csv_float_out_of_range", f"{field} is outside its permitted range", f"{stream.get('path')}:{row_number}")
+                                return None
+                            return value
+
+                        def required_float(field: str, minimum: float | None = None, maximum: float | None = None) -> float | None:
+                            value = optional_float(field, minimum, maximum)
+                            if row.get(field) in (None, ""):
+                                report.add("error", "csv_missing_float", f"{field} must be present", f"{stream.get('path')}:{row_number}")
+                            return value
+
+                        path = f"{stream.get('path')}:{row_number}"
+                        if stream_name == "imu":
+                            timestamp = required_int("timestamp_ns", 1)
+                            sensor_type = row.get("sensor_type") or ""
+                            sensor_id = row.get("sensor_id") or ""
+                            if sensor_type not in {"accelerometer", "gyroscope", "accelerometer_uncalibrated", "gyroscope_uncalibrated"}:
+                                report.add("error", "csv_invalid_sensor_type", "unsupported IMU sensor_type", path)
+                            if not sensor_id:
+                                report.add("error", "csv_missing_sensor_id", "sensor_id must be non-empty", path)
+                            if row.get("clock_domain") != "android_sensor_event_elapsed_realtime_ns":
+                                report.add("error", "csv_imu_clock_domain_mismatch", "IMU samples must use the Android SensorEvent elapsed-realtime domain", path)
+                            required_int("accuracy", -2_147_483_648)
+                            for field in ("x", "y", "z"):
+                                required_float(field)
+                            bias_values = [row.get(field, "") for field in ("bias_x", "bias_y", "bias_z")]
+                            if sensor_type.endswith("_uncalibrated"):
+                                if any(value == "" for value in bias_values):
+                                    report.add("error", "csv_missing_imu_bias", "uncalibrated IMU rows must include all three bias values", path)
+                                for field in ("bias_x", "bias_y", "bias_z"):
+                                    optional_float(field)
+                            elif any(value != "" for value in bias_values):
+                                report.add("error", "csv_unexpected_imu_bias", "calibrated IMU rows must not contain bias values", path)
+                            expected_unit = "m/s^2" if sensor_type.startswith("accelerometer") else "rad/s"
+                            if sensor_type in {"accelerometer", "accelerometer_uncalibrated", "gyroscope", "gyroscope_uncalibrated"} and row.get("unit") != expected_unit:
+                                report.add("error", "csv_imu_unit_mismatch", f"{sensor_type} must use {expected_unit}", path)
+                            if timestamp is not None and sensor_id:
+                                key = (sensor_type, sensor_id)
+                                previous = last_imu_timestamp.get(key, -1)
+                                if timestamp <= previous:
+                                    report.add("error", "csv_imu_non_monotonic", "timestamps must strictly increase within each IMU sensor stream", path)
+                                last_imu_timestamp[key] = timestamp
+                        else:
+                            timestamp = required_int("elapsed_realtime_ns", 1)
+                            required_int("utc_time_ms", 0)
+                            if row.get("clock_domain") != "android_elapsed_realtime_ns":
+                                report.add("error", "csv_gnss_clock_domain_mismatch", "GNSS fixes must use Android elapsed-realtime domain", path)
+                            if not row.get("provider"):
+                                report.add("error", "csv_missing_gnss_provider", "GNSS provider must be non-empty", path)
+                            optional_float("elapsed_realtime_uncertainty_ns", 0.0)
+                            required_float("latitude_deg", -90.0, 90.0)
+                            required_float("longitude_deg", -180.0, 180.0)
+                            altitude = optional_float("altitude_m")
+                            if altitude is None and row.get("altitude_reference") != "unknown":
+                                report.add("error", "csv_gnss_altitude_reference_mismatch", "missing altitude must use altitude_reference=unknown", path)
+                            if altitude is not None and row.get("altitude_reference") != "WGS84_ELLIPSOID":
+                                report.add("error", "csv_gnss_altitude_reference_mismatch", "Android Location altitude must be labelled WGS84_ELLIPSOID", path)
+                            for field in ("horizontal_accuracy_m", "vertical_accuracy_m", "speed_mps", "speed_accuracy_mps", "bearing_accuracy_deg"):
+                                optional_float(field, 0.0)
+                            optional_float("bearing_deg", 0.0, 360.0)
+                            mock_value = row.get("is_mock")
+                            if not isinstance(mock_value, str) or mock_value.lower() not in {"true", "false"}:
+                                report.add("error", "csv_invalid_mock_flag", "is_mock must be true or false", path)
+                            if timestamp is not None:
+                                if timestamp <= last_gnss_timestamp:
+                                    report.add("error", "csv_gnss_non_monotonic", "GNSS elapsed-realtime timestamps must strictly increase", path)
+                                last_gnss_timestamp = timestamp
                 if data_rows != stream.get("record_count"):
                     severity = "error" if session.get("status") == "closed" else "warning"
                     report.add(severity, "csv_stream_count_mismatch",
@@ -676,7 +835,8 @@ def inspect_session(session_root: Path) -> dict[str, Any]:
         "horizontal_epsg": manifest.get("coordinate_reference", {}).get("project_horizontal_epsg"),
         "height_reference": manifest.get("coordinate_reference", {}).get("height_reference"),
         "frame_count": len(frames),
-        "first_frame_monotonic_ns": frames[0].get("timestamp_monotonic_ns") if frames else None,
-        "last_frame_monotonic_ns": frames[-1].get("timestamp_monotonic_ns") if frames else None,
+        "first_frame_timestamp_ns": (frames[0].get("timestamp_monotonic_ns", frames[0].get("camera_timestamp_ns")) if frames else None),
+        "last_frame_timestamp_ns": (frames[-1].get("timestamp_monotonic_ns", frames[-1].get("camera_timestamp_ns")) if frames else None),
+        "frame_timestamp_semantics": ("legacy_monotonic" if manifest.get("ucp_version") == "0.1.0" else "camera_sensor_timestamp"),
         "integrity_verified": manifest.get("integrity", {}).get("verified"),
     }

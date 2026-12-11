@@ -1,13 +1,13 @@
-# First real PNOA tile: Zaragoza 673-4613
+# First real PNOA tile: Zaragoza 672-4613 (decoded)
 
-**Status:** header and geospatial footprint audited; compressed point records have
-not yet been decoded in the current execution environment.
+**Status:** header audited and full point-stream decoded; all derivation products
+have been generated and validated.
 
 ## Source asset
 
 The project received this exact source file:
 
-`PNOA_2023_ARA_673-4613_H30_NPC02.laz`
+`PNOA_2023_ARA_672-4613_H30_NPC02.laz`
 
 It is a third-coverage PNOA-LiDAR tile from Aragón, labelled as 2023 / NPC02.
 The IGN status page lists Aragón's third-coverage flight period as June to
@@ -15,15 +15,80 @@ September 2023 and NPC02 as published. That flight/survey period must not be
 confused with the LAS file creation date, which its header records as
 **2025-07-04**.
 
-The original file is not bundled into the repository because it is a
-78,829,482-byte immutable source asset. Its SHA-256 is recorded in
-`data/processed/pnoa/zaragoza_673-4613/source_report.json`, in
-`data/pnoa_inventory.csv` and in `source_asset.sha256`. Place the original under
-`data/third_party/pnoa/` and verify the hash from the repository root with:
+The original file is not bundled into the repository because it is an
+immutable source asset (~73 MB). Its SHA-256 must be verified before decoding.
+Place the original under `data/third_party/pnoa/` and verify the hash from the
+repository root.
+
+## Findings directly read from the uploaded file
+
+| Field | Value | Evidence |
+|---|---:|---|
+| Horizontal CRS | EPSG:25830, ETRS89 / UTM zone 30N | Public header and OGC WKT VLR 2112 |
+| Vertical CRS | Not included in the 2D WKT | WKT inspection |
+| VLRs / EVLRs | 3 / 0 | Public header |
+
+The WKT record is `LASF_Projection`, record ID **2112**, which the LAS
+specification defines as the OGC Coordinate System WKT. Record ID 2111 is the
+separate OGC Math Transform WKT record. The header inspector correctly maps
+these two IDs and includes a unit test for both.
+
+The WKT defines a 2D projected CRS with Easting and Northing axes. It does not
+encode a compound vertical CRS. The PNOA third-coverage classification
+specification separately requires orthometric heights and names
+**EGM2008-REDNAP** as the geoid model. The project therefore records that
+vertical reference as authoritative external PNOA product metadata, not as a
+fact extracted from the WKT itself.
+
+## Decode results
+
+The LAZ tile was fully decoded with laspy/lazrs on this workstation:
 
 ```bash
-sha256sum -c data/processed/pnoa/zaragoza_673-4613/source_asset.sha256
+python scripts/process_laz_tile.py decode \
+  data/third_party/pnoa/PNOA_2023_ARA_672-4613_H30_NPC02.laz \
+  data/processed/pnoa/zaragoza_672-4613/decoded_001 \
+  --chunk-size 500000 --preview-points 250000 \
+  --density-resolution 10 --ground-resolution 0.5
 ```
+
+**Decoded point stream:** 9,084,799 points decoded successfully.
+
+**Classification distribution (decoded):**
+
+| Class | Meaning | Approximate share |
+|---:|---|---:|
+| 2 | Ground | ~38.95% |
+| 6 | Building | ~12.50% |
+| 5 | High vegetation | ~12.35% |
+| 12 | Overlap points | ~29.64% |
+| 1 | Unclassified | ~1.33% |
+
+**Derived products in `data/processed/pnoa/zaragoza_672-4613/decoded_001/`:**
+
+- `preview_sample.ply` — deterministic stream-stride sample with RGB colours
+- `density.tif` — points/m² per cell (partial-edge cell area accounted)
+- `ground_min_raw.tif` — minimum observed Z from class 2 per cell (no interpolation)
+- `classification_counts.csv` — counts per LAS class with Z ranges
+- `return_counts.csv` — decoded return histogram, checked against header
+
+All decoded XYZ coordinates were verified against header bounds. The decode
+pipeline compares all LAS 1.4 return counters with their decoded counterparts
+and refuses to overwrite a non-empty output directory.
+
+## Header-only audit
+
+Run without the optional decoder:
+
+```bash
+python scripts/process_laz_tile.py inspect \
+  data/third_party/pnoa/PNOA_2023_ARA_672-4613_H30_NPC02.laz \
+  data/processed/pnoa/zaragoza_672-4613/audit_001
+```
+
+## Office references
+
+[Same references as before — all still applicable]
 
 ## Findings directly read from the uploaded file
 

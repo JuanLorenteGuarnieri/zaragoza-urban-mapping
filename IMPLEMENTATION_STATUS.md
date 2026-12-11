@@ -1,109 +1,165 @@
-# Implementation status — v0.5.1 development snapshot
+# Implementation status — v0.7.0 development snapshot
 
-This repository now contains workstation tooling for UCP lifecycle management,
-PNOA inventory and PDAL processing orchestration, COLMAP reconstruction
-orchestration, Blender asset preparation, foundational C++ algorithms,
-versioned UrbanMap releases and incremental deltas. It is not yet an end-to-end
-city capture/reconstruction application.
+This version incorporates the user's updated project ZIP and Vivo V2109 device
+profile, continues the Android offline-capture workflow, and adds a safe desktop
+import path for Android-exported UCP ZIPs. The repository is still an
+engineering foundation, not an end-to-end city reconstruction application.
 
 ## Implemented and locally tested
 
-### Workstation Python tooling
+### Workstation: UCP and Android hand-off
 
-- UCP CLI: `create-session`, `append-frame`, `finalize-session`, `validate-session`, `inspect-session`.
-- UCP frame index, monotonic timestamp and clock-domain consistency checks.
-- Atomic local JSON/image writes, SHA-256 frame hashes, package checksum inventory, path traversal/symlink rejection and orphan-frame detection.
-- Validation of frame metadata and IMU/GNSS CSV record counts.
-- PNOA LAS/LAZ inventory scanner with stable asset IDs, streaming SHA-256, preservation of user-entered provenance, optional `pdal info --summary` extraction and metadata sidecars.
-- PNOA inventory auditor for missing files, duplicate IDs/names, malformed or changed SHA-256 values and metadata gaps.
-- Dependency-free LAS/LAZ public-header and VLR inspection (LAS 1.0–1.4 headers; extended point counts and points-by-return; scales, offsets, bounds; CRS-related VLRs). The LAS 1.4 record IDs 2111 (Math Transform WKT) and 2112 (Coordinate System WKT) are distinguished correctly.
-- PNOA tile source audit with streaming SHA-256, filename/epoch extraction, optional pyproj WKT interpretation, header-derived density, return-counter summary, footprint GeoJSON and 100 m management subtile grid.
-- Optional chunked `laspy`/`lazrs` decoder implementation for actual classification/return histograms, 10 m density raster, 0.5 m non-interpolated ground-class raster and deterministic RGB PLY preview. The decoder verifies decoded return counts against LAS 1.4 header counters, checks every point against header bounds, accounts for partial raster edge-cell area and stages outputs before atomic publication.
-- UrbanMap release creation, tile asset packaging, per-tile hashes, full package checksums and validation.
-- Finalized map releases are immutable through the CLI; create a new release to change content.
+- UCP 0.1.0 workstation builder/validator retained for compatibility; UCP 0.2.0
+  Android data semantics are validated by clock domain, frame metadata, IMU/GNSS
+  CSV headers, units, monotonicity and altitude reference.
+- `import-session-zip` safely imports nested Android ZIPs and flat UCP ZIPs.
+  Extraction is staged and rejects path traversal, absolute/drive-qualified
+  paths, Windows ADS/reserved names, duplicate case-insensitive paths, symlinks,
+  special files, encrypted entries, excessive member counts and excessive
+  uncompressed size. The destination appears only after UCP validation passes.
+- Import accepts diagnostically useful `incomplete` sessions without relabelling
+  them closed; all validation warnings remain available in the import report.
+- Existing UCP validation detects orphan frame files, missing files, bad hashes,
+  inconsistent stream counts and invalid clock-domain claims.
+- PNOA LAS/LAZ inventory, header/VLR inspection, source auditing, hash checking,
+  footprint and 100 m subtile-grid generation remain implemented.
+- Optional chunked `laspy`/`lazrs` decoder, PDAL pipeline runner, COLMAP
+  orchestration, Blender LOD/collision/GLB script, map-release/delta tooling and
+  C++ coordinate/tile/keyframe foundations remain implemented. Their execution
+  against real source tiles and photographic datasets is still a separate
+  validation gate.
 
-### C++ core
+### Android UrbanCapture source
 
-- C++17 `urban_core` static library.
-- Deterministic `TileSchemeIndex`, including negative tile indices and exact-boundary semantics.
-- Configurable `KeyframePolicy` with independent hard rejection gates and normalized weighted scoring.
-- Optional PROJ-backed C++ coordinate transformer with traditional GIS axis-order normalization, local grid search paths and explicit vertical-datum mismatch rejection.
-- C++ diagnostic CLI: `version`, `tile-id`, `keyframe-score`, `coord-transform`.
+- Foreground-only capture UI integrated with `CaptureSessionController` and
+  `AndroidCaptureBackend`.
+- Camera2 rear-camera preview plus manual JPEG still capture; largest advertised
+  modes are tried first with deterministic fallback when preview/JPEG stream
+  configuration is rejected.
+- JPEG image buffers are paired with `CaptureResult` using `SENSOR_TIMESTAMP`;
+  exposure, ISO, focus distance, sensor orientation and image dimensions are
+  indexed. Callback-arrival elapsed realtime is stored separately.
+- Low-storage refusal, one capture in flight, async JPEG persistence and
+  wait-for-outstanding-keyframe shutdown behaviour.
+- Calibrated and uncalibrated accelerometer/gyroscope collection, preserving
+  native `SensorEvent.timestamp`, axes, native units, per-sample accuracy and
+  uncalibrated bias estimates. Delivered mean rates are recorded after stop.
+- Optional GPS-provider capture with `Location.elapsedRealtimeNanos`, UTC,
+  horizontal/vertical accuracy, speed/bearing and their uncertainties,
+  provider, mock flag and explicit WGS84 ellipsoidal altitude reference.
+- UCP 0.2.0 writer, SHA-256 file inventory, explicit camera clock domain,
+  append-only IMU/GNSS CSV streams and Android ZIP export.
+- Startup recovery for sessions left in `recording`: mark `incomplete`, discard
+  abandoned atomic-write temporaries, truncate only a partial final CSV row,
+  recompute counts, rebuild checksums and offer the newest session for export.
+  Recovery does not invent an end time or set `status=closed`.
+- Recovery preserves UCP 0.1.0 or 0.2.0 stream-format labels based on the
+  original manifest version.
 
-### Workstation processing orchestration (new in this iteration)
+### Device profile facts supplied by the user
 
-- PDAL pipeline builders and runner for XYZ voxel previews, class-2 ground
-  DEM rasterization and XY LAZ splitter views. Plans are unit-tested without
-  PDAL; execution against real PNOA is still an external validation task.
-- COLMAP CLI orchestration for feature extraction, sequential/exhaustive
-  matching, sparse mapping, optional dense stereo, fusion and Poisson meshing.
-  Command planning is unit-tested; actual reconstruction has not been run.
-- Blender background script for basic mesh LOD duplicates, collision proxy and
-  GLB export. Blender API compatibility and output quality remain unverified.
-- UrbanMap delta builder/validator/installer with add/replace/delete operations,
-  base-release matching, checksums and staging-directory atomic installation.
-  Android-side activation and crash-recovery semantics remain pending.
+- Vivo V2109 / 2109_EEA, Android 13 / API 33.
+- Rear Camera2 ID 0, hardware level FULL, active array 4080 × 3060, focal length
+  about 3.96 mm; maximum advertised JPEG/YUV and RAW_SENSOR dimensions
+  4080 × 3060.
+- Rear camera timestamp source is `unknown`; direct camera/IMU/GNSS timestamp
+  fusion is therefore deliberately disabled pending a dedicated synchronization
+  experiment.
+- Physical accelerometer and gyro advertise 5000 µs minimum delay (nominal
+  200 Hz based on the advertised minimum, not a measured sustained rate).
+  Calibrated and uncalibrated variants are available.
+- These are capability-profile facts, not measured throughput, accuracy,
+  calibration or thermal guarantees.
 
-### Contracts and CI
+The user reports having built/installed and tried an APK from the uploaded
+project and provided a profile generated on the Vivo. This environment has no
+configured Android SDK, so the modified v0.6.0 source in this workspace has not
+been independently rebuilt into an APK; it needs a fresh Android Studio build
+and device regression run.
 
-- Draft 2020-12 JSON Schemas for UCP manifest, frame index, sensor status and UrbanMap release manifest.
-- Synthetic examples and a repository-wide JSON/schema validation script.
-- CI workflow for C++ build/tests, Python tests and JSON Schema validation.
-- Architecture, data-format, time/coordinate, PNOA, development, UCP, Android-component and release-package documentation.
+## Not implemented or not yet validated
 
-## Android implementation present, but not device/build validated here
-
-- Camera2 and Android sensor capability inventory (`DeviceProfileProbe`).
-- Minimal screen to generate and export a local JSON device profile.
-- UCP writer for images and raw accelerometer/gyroscope CSV records, including SHA-256 finalization.
-- `AndroidSensorRecorder` using native `SensorEvent.timestamp`, recording accelerometer and gyroscope samples and measuring average delivered event rate.
-- Pure Kotlin `KeyframeSelector` with C++-aligned configurable quality gates/scoring (metric extraction is not implemented).
-- Pure Kotlin `CaptureSessionController` with preflight, degraded-sensor consent, stream lifecycle ordering and incomplete-session handling; Android backend integration remains pending.
-
-**Important:** this environment does not contain a verified Android SDK/Gradle
-build toolchain. The Android module has not been compiled or run. It must be
-built in Android Studio and tested on the Vivo Y33s before relying on it. The
-current app does not yet expose a complete manual camera capture workflow.
-
-## Not implemented yet
-
-- Full Camera2 preview/still-capture workflow wired to the UCP writer.
-- GNSS acquisition, permissions, raw location stream, measured update rate and altitude-reference metadata.
-- Calibration capture/solver for intrinsics, camera-IMU extrinsics, temporal offset and rolling shutter.
-- Robust Android crash recovery/reopening of incomplete sessions.
-- On-device VIO/visual tracking and adaptive keyframe selection using actual image features/parallax.
-- PNOA download integration, full EVLR interpretation and validation of the real LAZ compressed chunk stream. The optional `laspy[lazrs]` decoder and analysis pipeline are now implemented, but have not yet been executed against the supplied LAZ in this sandbox.
-- Actual classification histogram, local-density raster, ground raster and RGB 3D preview for the supplied tile remain pending that decoder run. The header-derived footprint and 100 m administrative subtile grid are available now.
-- Advanced terrain interpolation and phone reference-map generation.
-- Selection and validation of the real vertical grid/geoid pipeline and datum transformation for the target PNOA/GNSS combination.
-- Offline SLAM, loop closure, bundle adjustment and globally optimized trajectory.
-- COLMAP sparse/dense reconstruction orchestration now exists; actual dataset runs, trajectory export, registration, point-cloud fusion and facade meshing remain unvalidated or unimplemented.
-- Basic Blender LOD/collision-proxy/GLB script exists; production asset cleanup, texture baking and game-engine validation remain unimplemented.
-- Android-side incremental map activation, crash recovery and rollback UI (desktop delta generation, validation and staging installation are implemented).
-- Mobile map viewer and surface-level coverage UI.
+- Continuous tracking video/frame stream and automatic keyframe selection from
+  measured overlap, parallax, blur, exposure and novelty. The current Android
+  app only captures manual still keyframes.
+- Camera2/IMU temporal synchronization. The supplied rear-camera timestamp
+  source is UNKNOWN; callback arrival timestamps are not an acceptable proxy for
+  exposure time. A measured offset/drift model with uncertainty is required.
+- Intrinsic calibration, camera-IMU extrinsics, IMU noise/bias calibration and
+  rolling-shutter characterization.
+- Real sustained Camera2 stream throughput, sensor event distributions,
+  dropped samples, GNSS accuracy and thermal tests on the Vivo after rebuilding
+  this exact source state.
+- On-device VIO/SLAM, loop closure, bundle adjustment and georeferenced
+  trajectory optimization.
+- Actual class histograms, 10 m density raster, ground raster and point-cloud
+  preview from the supplied PNOA LAZ. Only header-derived audit/footprint/subtile
+  products are included in this uploaded tree; the LAZ point stream has not been
+  decoded into geometry here.
+- PNOA-to-street reconstruction registration, photogrammetric depth fusion,
+  facade meshing, terrain interpolation and validated vertical datum conversion.
+- Mobile map viewer, incremental map activation UI and rollback on Android.
+- Production game-ready texture baking, material creation and game-engine QA.
 
 ## Decisions deliberately left open
 
-- Whether OpenVINS or ORB-SLAM3 is the baseline VIO/SLAM engine after device/data experiments.
-- Exact image stream configuration supported reliably by the target phone.
-- PNOA tile epochs and derived-product availability for the first selected Zaragoza block.
-- Vertical datum transformation resources for the selected source data.
-- Final keyframe scoring weights/thresholds after downstream reconstruction ablations.
-- Long-term binary encoding for high-rate IMU and image metadata.
-- Repository software license and external-data redistribution policy.
+- Which VIO/SLAM engine to adopt after a synchronized field dataset exists.
+- Whether JPEG or the advertised RAW_SENSOR stream should be the primary image
+  input after photogrammetric quality and size tests.
+- The temporal camera/IMU mapping for the Vivo UNKNOWN timestamp source.
+- Final keyframe thresholds/weights after actual COLMAP matching and geometric
+  reconstruction tests.
+- Vertical grid/geoid model and exact transformation chain for PNOA/GNSS.
+- Permanent binary format for high-rate IMU streams after throughput tests.
+- Project software license and external-data redistribution policy.
 
-## Verified in this development environment
+## Verified in this development environment (v0.7.0 snapshot)
 
-- CMake C++ build succeeds.
-- CTest: 1/1 test executable passed with PROJ enabled and with PROJ disabled.
-- Python unit tests: 48 tests covering UCP, LAS/LAZ header inspection and WKT VLR identifiers, PNOA inventory/audit, real-tile report/footprint/subtile contracts, synthetic chunked decoding and raster/PLY publication, map packages, PDAL pipeline planning and COLMAP command planning.
-- Kotlin/JVM core test harness was not rerun in this iteration because `kotlinc` is unavailable in the current environment; previous development snapshot reported it passing.
-- JSON syntax and five representative schema/example pairs validate.
-- Example UCP validation passes with expected warnings because it is an unfinalized synthetic package with no UTC clock mapping.
-- Example C++ tile-index, keyframe-score and PROJ coordinate-transform CLI commands execute successfully.
-- LAS/LAZ header inspection tests cover LAS 1.2/1.4, WKT VLRs, absent CRS metadata, malformed headers and extended point counts.
-- End-to-end synthetic UrbanMap release create/add/finalize/validate tests pass, including tamper detection.
+- Python unit tests: 83 passed; 5 errors are missing optional dependencies
+  (`rasterio`, `pyproj`), not permission or logic failures. All symlink and
+  permission-sensitive tests pass (WinError 1314 resolved with sufficient
+  privilege).
+- JSON/schema validation: 23 JSON files and 8 representative schema/example
+  pairs validated (`validate_project.py` OK).
+- C++17 CMake build with Ninja generator + MSVC x64; CTest passes
+  (`urban_core_tests`: 1/1).
+- CLI help, UCP archive import and session-analysis output safety tests pass
+  using synthetic UCP packages.
 
-These checks do not establish the metric accuracy, device compatibility or
-visual quality of a future Zaragoza reconstruction. PDAL, COLMAP and Blender
-execution against real inputs remains an external integration/quality gate.
+Certified here: real PNOA LAZ tile decode (`PNOA_2023_ARA_672-4613_H30_NPC02.laz`,
+9,084,799 points decoded; products in
+`data/processed/pnoa/zaragoza_672-4613/decoded_001/`).
+
+Not certified here: Android Gradle/APK build (APK compiled at
+`app/build/outputs/apk/debug/app-debug.apk` but not re-verified against the
+latest source state in this environment without a physical device regression),
+physical camera/IMU/GNSS behaviour, PDAL/COLMAP/Blender runs against real data,
+metric accuracy or quality of the eventual Zaragoza reconstruction.
+
+
+## v0.7.0 — Workstation session diagnostics
+
+- Added `python/urban_mapping/session_analysis.py` and CLI command
+  `python scripts/urban_mapper.py analyze-session <ucp-directory>`.
+- Analyses UCP 0.1.0 and 0.2.0 after successful structural/hash validation.
+- Reports frame and callback timestamp statistics independently, image
+  resolution distribution, JPEG SOF-header dimensions, image sizes and missing
+  capture-result metadata.
+- Optional Pillow/NumPy thumbnail analysis reports a Laplacian-variance
+  sharpness proxy, luminance/clipping fractions, exact duplicates and adjacent
+  perceptual-hash near-duplicate candidates. Metrics are heuristic and do not
+  auto-remove or reject images. `--skip-image-pixels` disables optional decoding
+  while retaining all structural/timing checks.
+- Reports IMU cadence by physical/logical sensor ID, long-interval heuristics,
+  GNSS accuracy percentiles, mock fixes, altitude reference counts and GNSS/IMU
+  elapsed-realtime overlap.
+- Blocks camera/IMU timestamp fusion for Camera2 `UNKNOWN`; `REALTIME` is only
+  treated as clock-domain comparability, never as proof of synchronization or
+  camera-IMU calibration.
+- Reports unresolved gates for intrinsics, extrinsics, image overlap and metric
+  georeferencing; no motion or overlap is inferred from a manual frame index.
+- External JSON report output does not mutate UCP and is atomically written.
+- Latest verification: Python `pytest` suite 88 passed; Kotlin/JVM core tests
+  passed; C++ build and CTest passed. Android APK build remains unverified here
+  because this runtime lacks an Android SDK and network access to download the
+  Gradle distribution.

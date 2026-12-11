@@ -1,45 +1,86 @@
-# 12 — Vivo Y33s device validation checklist
+# 12 — Vivo V2109 device validation
 
-The target phone is treated as an **unverified RGB-camera + Android sensors device** until capability tests are run. Do not assume that a marketed megapixel count is available through the selected Camera2 stream, that RAW capture is supported, or that sensor rates are stable at the required load.
+The first device profile has now been exported from the user's Vivo V2109
+(V2109 / 2109_EEA), running Android 13 / API 33. This updates the earlier
+unknown-device assumption, but the JSON is still a capability report rather
+than proof of sustained performance or calibration quality.
+
+## Supplied profile observations
+
+- Rear camera: ID `0`, facing back, Camera2 hardware level `FULL`, sensor
+  orientation 90°, active array 4080 × 3060, focal length approximately
+  3.96 mm and advertised f/1.8 aperture.
+- Regular JPEG and YUV outputs reach 4080 × 2296. The separately advertised
+  high-resolution JPEG list includes 4080 × 3060 and 4032 × 3024; RAW_SENSOR
+  also advertises 4080 × 3060. UrbanCapture now includes high-resolution JPEG
+  sizes in its still-capture candidates, but RAW_SENSOR is not captured yet.
+- Rear camera `sensor_timestamp_source` is `unknown`. Consequently, do not
+  compare its `SENSOR_TIMESTAMP` directly with IMU/GNSS elapsed-realtime
+  timestamps. The frame callback-arrival timestamp is not an exposure-clock
+  substitute.
+- The physical accelerometer and gyroscope report a 5000 µs minimum delay
+  (200 Hz derived from the advertised minimum, not a measured event rate).
+  Calibrated and uncalibrated variants are advertised.
+- A rotation-vector sensor is also advertised, but the current raw recorder does
+  not use it as an orientation ground truth.
+- Camera FPS ranges include 5–30 fps combinations, but actual still-capture
+  latency, preview/JPEG stream coexistence, sensor-rate delivery and throttling
+  have not been measured here.
+
+### Permission: HIGH_SAMPLING_RATE_SENSORS
+
+On some devices (including the Vivo V2109), starting a capture session may fail
+with `INCOMPLETE Capture start failed: To use the sampling rate of 0
+microseconds, app needs to declare the normal permission
+HIGH_SAMPLING_RATE_SENSORS.` Grant this permission via Android Settings → Apps
+→ UrbanCapture → Permissions, or declare it in `AndroidManifest.xml` and
+rebuild before retesting.
 
 ## Camera capability test
 
-Record:
-- Android build, camera IDs and lens facing;
-- Camera2 hardware level and available capabilities;
-- supported output sizes/formats and achievable FPS ranges;
-- focal length, sensor size/active array and crop region where exposed;
-- distortion/calibration metadata availability;
-- exposure time, ISO, focus controls and stabilization modes;
-- RAW capability and RAW image dimensions if present;
-- rolling-shutter characteristics (must be measured if not exposed);
-- timestamp source and timestamp monotonicity;
-- thermal/performance behaviour during a long capture.
+Record: actual JPEG size selected by the app (including whether a high-resolution
+still mode was selected); whether fallback occurred; time
+from capture request to image callback and file commit; Camera2 timestamp
+monotonicity; capture-result pairing success; exposure/ISO/focus metadata;
+image decode success; and thermal/storage behaviour over a representative walk.
+Test the advertised RAW path separately before deciding whether to replace JPEG
+as the principal photogrammetry input.
+
+For every capture, retain both `CaptureResult.SENSOR_TIMESTAMP` and the
+`ImageReader` timestamp. The timestamp identifies the start of exposure of the
+first row; callbacks are asynchronous. With `UNKNOWN`, only within-camera
+monotonic ordering is assumed.
 
 ## IMU test
 
-For accelerometer and gyroscope, record:
-- sensor name/vendor/version;
-- resolution, maximum range and reported minimum delay;
-- actual event rate under load;
-- timestamp domain and monotonicity;
-- missing samples, batching and jitter;
-- orientation/axis convention.
-
-Do not assume 100–200 Hz is available simply because that is desirable. Preserve the actual sensor event timestamps and measure the delivered rate.
+The profile advertises calibrated and uncalibrated accelerometer/gyroscope
+streams. The app currently subscribes to available variants and preserves
+separate sensor IDs. Inspect each variant independently: event counts, sample
+interval histograms, duplicate/near-duplicate streams, timestamp monotonicity,
+missing intervals, event accuracy and bias stability. Do not equate the 5000 µs
+minimum advertised delay with a sustained 200 Hz measurement.
 
 ## GNSS test
 
-Measure outdoor fix availability, reported horizontal/vertical accuracy, update rate, dropout and repeatability at known points. Preserve the original provider values and status. GNSS is an aiding observation, not guaranteed ground truth.
+Capture outdoors and in an urban canyon. Inspect time-to-first-fix, horizontal
+and vertical accuracy, update interval, dropouts, mock flag and repeatability
+at known points. Keep `Location.elapsedRealtimeNanos` and UTC `Location.time`
+separate. Android location altitude is ellipsoidal; do not fuse it with PNOA
+orthometric heights without a validated vertical transformation.
 
 ## Calibration experiments
 
-- Intrinsics per physical lens and relevant resolution/crop configuration.
-- Camera-to-IMU extrinsics and temporal offset.
-- IMU bias/noise characterization.
-- Rolling shutter readout timing if relevant.
-- Focus configuration stability (prefer a controlled fixed-focus strategy if the API/device permits).
+- Camera intrinsics and distortion for the selected camera, focus and JPEG
+  resolution/crop configuration.
+- Temporal camera/IMU offset and drift. Because Camera2 reports UNKNOWN, this
+  needs a dedicated synchronization experiment and uncertainty estimate; do
+  not estimate it from callback-arrival timestamps alone.
+- Camera-to-IMU extrinsics and IMU bias/noise.
+- Rolling-shutter readout timing.
 
-## Deliverable
+## Acceptance deliverable
 
-A signed-off `device_profile.json` containing raw capability reports, chosen stream configuration, calibration IDs, known limitations and test date. Re-run the profile after OS, app or camera configuration changes.
+A versioned device-validation record containing the original profile, selected
+stream configuration, real measured event-rate/latency distributions, sample
+loss, GNSS diagnostics, calibration IDs, known limitations and test date.
+Repeat after OS, app, or camera configuration changes.

@@ -107,10 +107,15 @@ class DeviceProfileProbe(private val context: Context) {
 
     private fun sensorTypeName(type: Int): String = when (type) {
         Sensor.TYPE_ACCELEROMETER -> "accelerometer"
+        Sensor.TYPE_ACCELEROMETER_UNCALIBRATED -> "accelerometer_uncalibrated"
         Sensor.TYPE_GYROSCOPE -> "gyroscope"
+        Sensor.TYPE_GYROSCOPE_UNCALIBRATED -> "gyroscope_uncalibrated"
         Sensor.TYPE_MAGNETIC_FIELD -> "magnetometer"
+        Sensor.TYPE_MAGNETIC_FIELD_UNCALIBRATED -> "magnetometer_uncalibrated"
         Sensor.TYPE_PRESSURE -> "barometer"
         Sensor.TYPE_ROTATION_VECTOR -> "rotation_vector"
+        Sensor.TYPE_GAME_ROTATION_VECTOR -> "game_rotation_vector"
+        Sensor.TYPE_GEOMAGNETIC_ROTATION_VECTOR -> "geomagnetic_rotation_vector"
         else -> "sensor_$type"
     }
 
@@ -139,7 +144,8 @@ class DeviceProfileProbe(private val context: Context) {
     }
 
     private fun timestampSourceName(value: Int?): String = when (value) {
-        CameraCharacteristics.SENSOR_INFO_TIMESTAMP_SOURCE_REALTIME -> "realtime_elapsed_realtime_domain"
+        // Keep values aligned with the UCP frame-index enum.
+        CameraCharacteristics.SENSOR_INFO_TIMESTAMP_SOURCE_REALTIME -> "realtime"
         CameraCharacteristics.SENSOR_INFO_TIMESTAMP_SOURCE_UNKNOWN -> "unknown"
         else -> "unreported"
     }

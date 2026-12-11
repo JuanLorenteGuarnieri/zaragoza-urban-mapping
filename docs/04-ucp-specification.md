@@ -1,6 +1,9 @@
 # 04 — Urban Capture Package (UCP) specification
 
-**Initial format:** `ucp_version = 0.1.0` (development contract; breaking changes are allowed before 1.0). The UCP is independent of the SLAM or photogrammetry implementation.
+**Current Android format:** `ucp_version = 0.2.0`. The workstation tooling
+continues to read legacy UCP 0.1.0. Both formats are development contracts;
+breaking changes are allowed before 1.0. The UCP is independent of the SLAM
+or photogrammetry implementation.
 
 ## Purpose
 
@@ -54,6 +57,37 @@ The manifest is mandatory. Some streams may be absent, but their absence and rea
 - capture start/end monotonic timestamps;
 - count summaries;
 - integrity/checksum status.
+
+
+## UCP 0.2.0 clock and stream semantics
+
+The Android 0.2.0 writer distinguishes three time domains rather than assuming
+all timestamps share one monotonic clock:
+
+- `android_sensor_event_elapsed_realtime_ns`: native `SensorEvent.timestamp`
+  for accelerometer and gyroscope samples.
+- `android_elapsed_realtime_ns`: Android `Location.elapsedRealtimeNanos`
+  for GNSS fixes and the session's primary monotonic clock.
+- `camera2_unknown:<cameraId>` when the Camera2 timestamp source is UNKNOWN;
+  this timestamp is retained as `camera_timestamp_ns`, but is not directly
+  comparable with IMU/GNSS time. For Camera2 REALTIME, the frame clock domain
+  is `android_elapsed_realtime_ns` and comparability is explicitly true.
+
+The frame index stores `image_callback_elapsed_realtime_ns` separately. It is
+only the callback-arrival time; it must never be treated as exposure time or
+used as an implicit camera/IMU offset. Camera timestamp monotonicity is checked
+within the camera stream, not across unrelated clocks.
+
+`imu.csv` stores native axes/units, accuracy and optional uncalibrated bias
+columns. `gnss.csv` stores elapsed-realtime timestamp, UTC timestamp, provider,
+latitude/longitude, optional altitude and accuracy/motion metadata, mock flag
+and `altitude_reference`. An Android location altitude is labelled
+`WGS84_ELLIPSOID`; no orthometric conversion is performed by UrbanCapture.
+
+Startup recovery changes a manifest left in `recording` to `incomplete`,
+recounts committed records, truncates only an incomplete final CSV row and
+rebuilds checksums. Recovery never invents missing records, a closure time or
+`status=closed`.
 
 ## Frame requirements
 

@@ -15,33 +15,40 @@ import java.time.format.DateTimeFormatter
 import java.util.UUID
 
 /**
- * Append-oriented writer for UCP 0.1.0.
+ * Append-oriented writer for UCP 0.2.0.
  *
- * Image bytes and IMU samples are stored as received. This class does not
- * transform axes, infer camera/IMU clock equivalence or fabricate UTC times.
- * Use app-private storage for the session directory and export the closed
- * directory through Android's Storage Access Framework.
+ * Camera2 timestamps are stored as camera sensor timestamps, never blindly
+ * relabelled as elapsed-realtime timestamps. IMU and Android Location samples
+ * retain their native elapsed-realtime nanoseconds. Raw sensor axes/units are
+ * preserved; uncalibrated sensor bias estimates are written in separate CSV
+ * columns. All paths are relative to the session root.
  */
 class UcpSessionWriter(private val sessionDirectory: File) {
     companion object {
-        private const val UCP_VERSION = "0.1.0"
-        private const val APP_VERSION = "0.3.0-dev"
-        private const val IMU_FLUSH_EVERY = 32
+        const val UCP_VERSION = "0.2.0"
+        const val ELAPSED_REALTIME_DOMAIN = "android_elapsed_realtime_ns"
+        const val IMU_CLOCK_DOMAIN = "android_sensor_event_elapsed_realtime_ns"
+        private const val APP_VERSION = "0.6.0-dev"
+        private const val STREAM_FLUSH_EVERY = 64
     }
 
     private lateinit var manifest: JSONObject
     private val frames = JSONArray()
     private var started = false
     private var closed = false
-    private var startMonotonicNs = 0L
-    private var lastFrameTimestampNs = -1L
+    private var startElapsedRealtimeNs = 0L
+    private var lastCameraTimestampNs = -1L
+    private var lastGnssElapsedRealtimeNs = -1L
     private var imuCount = 0L
+    private var gnssCount = 0L
     private var imuBufferedCount = 0
+    private var gnssBufferedCount = 0
     private var imuOutput: FileOutputStream? = null
+    private var gnssOutput: FileOutputStream? = null
     private var cameraClockDomain: String? = null
 
     @Synchronized
-    fun begin() {
+    fun begin(deviceProfile: JSONObject? = null) {
         check(!started) { "UCP writer has already been started" }
         require(!sessionDirectory.exists()) { "Session directory already exists: ${sessionDirectory.absolutePath}" }
         require(sessionDirectory.mkdirs()) { "Could not create session directory" }
@@ -54,8 +61,11 @@ class UcpSessionWriter(private val sessionDirectory: File) {
             require(directory.mkdirs() || directory.isDirectory) { "Could not create $relative" }
         }
 
-        startMonotonicNs = SystemClock.elapsedRealtimeNanos()
+        startElapsedRealtimeNs = SystemClock.elapsedRealtimeNanos()
         val sessionId = UUID.randomUUID().toString()
+        val profileBytes = deviceProfile?.toString(2)?.plus("\n")?.toByteArray(Charsets.UTF_8)
+        if (profileBytes != null) writeBytesAtomic(File(sessionDirectory, "calibration/device_info.json"), profileBytes)
+
         manifest = JSONObject()
             .put("schema_version", UCP_VERSION)
             .put("ucp_version", UCP_VERSION)
@@ -64,27 +74,30 @@ class UcpSessionWriter(private val sessionDirectory: File) {
                 .put("status", "recording")
                 .put("created_utc", utcNow())
                 .put("closed_utc", JSONObject.NULL)
-                .put("start_monotonic_ns", startMonotonicNs)
+                .put("start_monotonic_ns", startElapsedRealtimeNs)
                 .put("end_monotonic_ns", JSONObject.NULL)
-                .put("notes", "Recorded by UrbanCapture Android app."))
+                .put("notes", "UCP 0.2.0 Android capture. Camera2 and elapsed-realtime sensor clocks are explicitly separated."))
             .put("device", JSONObject()
                 .put("manufacturer", Build.MANUFACTURER ?: "unknown")
                 .put("model", Build.MODEL ?: "unknown")
                 .put("android_api", Build.VERSION.SDK_INT)
                 .put("app_version", APP_VERSION)
                 .put("build_fingerprint", Build.FINGERPRINT ?: JSONObject.NULL)
-                .put("device_profile_id", JSONObject.NULL))
+                .put("device_profile_id", profileBytes?.let { sha256(it) } ?: JSONObject.NULL))
             .put("time_model", JSONObject()
-                .put("primary_clock_domain", "android_elapsedRealtimeNanos")
+                .put("primary_clock_domain", ELAPSED_REALTIME_DOMAIN)
                 .put("utc_mapping_available", false)
                 .put("mapping_method", JSONObject.NULL)
                 .put("estimated_offset_ns", JSONObject.NULL)
                 .put("estimated_drift_ppm", JSONObject.NULL)
-                .put("uncertainty_ns", JSONObject.NULL))
+                .put("uncertainty_ns", JSONObject.NULL)
+                .put("camera_clock_policy", "Camera2 SENSOR_TIMESTAMP is comparable to elapsed realtime only when CameraCharacteristics.SENSOR_INFO_TIMESTAMP_SOURCE is REALTIME.")
+                .put("imu_clock_domain", IMU_CLOCK_DOMAIN)
+                .put("gnss_clock_domain", ELAPSED_REALTIME_DOMAIN))
             .put("coordinate_reference", JSONObject()
                 .put("gnss_source_crs", "EPSG:4326")
                 .put("project_horizontal_epsg", 25830)
-                .put("height_reference", "unknown")
+                .put("height_reference", "WGS84_ELLIPSOID when Android Location has altitude; otherwise unknown")
                 .put("vertical_transform_applied", false)
                 .put("vertical_transform_id", JSONObject.NULL))
             .put("streams", JSONObject()
@@ -93,6 +106,7 @@ class UcpSessionWriter(private val sessionDirectory: File) {
                 .put("gnss", unavailableStream("No GNSS fixes recorded"))
                 .put("provisional_tracking", unavailableStream("Provisional tracking is not implemented")))
             .put("calibration", JSONObject()
+                .put("device_info", if (profileBytes != null) "calibration/device_info.json" else JSONObject.NULL)
                 .put("camera_intrinsics", JSONObject.NULL)
                 .put("camera_imu_extrinsics", JSONObject.NULL)
                 .put("imu_calibration", JSONObject.NULL))
@@ -104,88 +118,96 @@ class UcpSessionWriter(private val sessionDirectory: File) {
 
         writeJsonAtomic(File(sessionDirectory, "metadata/frame_index.json"),
             JSONObject().put("schema_version", UCP_VERSION).put("frames", frames))
+        val sensors = JSONObject()
+            .put("accelerometer", sensorStatus(false, "not started"))
+            .put("accelerometer_uncalibrated", sensorStatus(false, "not started"))
+            .put("gyroscope", sensorStatus(false, "not started"))
+            .put("gyroscope_uncalibrated", sensorStatus(false, "not started"))
+            .put("gnss", sensorStatus(false, "not started"))
+            .put("camera", sensorStatus(false, "not started"))
         writeJsonAtomic(File(sessionDirectory, "sensors/sensor_status.json"),
-            JSONObject().put("schema_version", UCP_VERSION).put("sensors", JSONObject()
-                .put("accelerometer", sensorStatus(false, "not started"))
-                .put("gyroscope", sensorStatus(false, "not started"))
-                .put("gnss", sensorStatus(false, "not started"))
-                .put("camera", sensorStatus(false, "not started"))))
+            JSONObject().put("schema_version", UCP_VERSION).put("sensors", sensors))
         writeJsonAtomic(File(sessionDirectory, "manifest.json"), manifest)
         writeTextAtomic(File(sessionDirectory, "checksums.sha256"),
             "# SHA-256 for all regular UCP files except this file.\n")
         started = true
     }
 
-    /**
-     * Store one camera image and append its index entry.
-     *
-     * `relativePath` must be below frames/tracking or frames/keyframes. The
-     * supplied timestamp must be strictly increasing in this camera stream's
-     * own clock domain. Do not label it REALTIME unless Camera2 reports that
-     * timestamp source for the selected camera.
-     */
+    /** Store a JPEG with the native Camera2 sensor timestamp and its clock semantics. */
     @Synchronized
     fun appendFrame(
         relativePath: String,
-        timestampNs: Long,
+        cameraTimestampNs: Long,
+        imageCallbackElapsedRealtimeNs: Long,
         bytes: ByteArray,
         width: Int,
         height: Int,
         kind: String,
-        clockDomain: String,
-        cameraId: String? = null,
+        cameraId: String,
+        cameraTimestampSource: String,
+        sensorOrientationDegrees: Int,
+        jpegOrientationDegrees: Int,
+        captureResultAvailable: Boolean,
         exposureTimeNs: Long? = null,
         iso: Int? = null,
         focusDistanceDiopters: Float? = null
     ) {
         ensureWritable()
-        require(timestampNs >= 0L && timestampNs > lastFrameTimestampNs) {
-            "Frame timestamps must be non-negative and strictly increasing"
+        require(cameraTimestampNs > 0L && cameraTimestampNs > lastCameraTimestampNs) {
+            "Camera sensor timestamps must be positive and strictly increasing for this camera"
         }
+        require(imageCallbackElapsedRealtimeNs >= 0L) { "Image callback elapsed-realtime timestamp must be non-negative" }
         require(width > 0 && height > 0) { "Frame dimensions must be positive" }
         require(kind in setOf("tracking", "keyframe", "tracking_and_keyframe")) { "Invalid frame kind" }
-        require(clockDomain.isNotBlank()) { "Clock domain must be explicitly specified" }
-        if (cameraClockDomain != null) require(cameraClockDomain == clockDomain) { "Camera clock domain changed within the session" }
-        cameraClockDomain = clockDomain
+        require(cameraId.isNotBlank()) { "Camera ID must be provided" }
+        require(cameraTimestampSource in setOf("unknown", "realtime")) { "Invalid Camera2 timestamp source" }
         require(bytes.isNotEmpty()) { "Image payload must not be empty" }
+        if (cameraClockDomain != null) {
+            val candidateDomain = cameraClockDomainFor(cameraId, cameraTimestampSource)
+            require(cameraClockDomain == candidateDomain) { "Camera clock domain changed within the session" }
+        }
+        cameraClockDomain = cameraClockDomainFor(cameraId, cameraTimestampSource)
 
         val safePath = validateFramePath(relativePath, kind)
         val target = File(sessionDirectory, safePath)
         require(!target.exists()) { "Frame already exists: $relativePath" }
-        target.parentFile?.let { require(it.mkdirs() || it.isDirectory) { "Could not create frame directory" } }
         writeBytesAtomic(target, bytes)
 
         val record = JSONObject()
             .put("frame_id", "frame_${frames.length().plus(1).toString().padStart(6, '0')}")
             .put("relative_path", safePath)
-            .put("timestamp_monotonic_ns", timestampNs)
+            .put("camera_timestamp_ns", cameraTimestampNs)
+            .put("camera_timestamp_source", cameraTimestampSource)
+            .put("clock_domain", cameraClockDomain)
+            .put("elapsed_realtime_comparable", cameraTimestampSource == "realtime")
+            .put("image_callback_elapsed_realtime_ns", imageCallbackElapsedRealtimeNs)
             .put("timestamp_utc", JSONObject.NULL)
-            .put("clock_domain", clockDomain)
             .put("width", width)
             .put("height", height)
             .put("kind", kind)
-            .put("camera_id", cameraId ?: JSONObject.NULL)
+            .put("camera_id", cameraId)
+            .put("sensor_orientation_degrees", sensorOrientationDegrees)
+            .put("jpeg_orientation_degrees", jpegOrientationDegrees)
+            .put("capture_result_available", captureResultAvailable)
             .put("exposure_time_ns", exposureTimeNs ?: JSONObject.NULL)
             .put("iso", iso ?: JSONObject.NULL)
             .put("focus_distance_diopters", focusDistanceDiopters?.toDouble() ?: JSONObject.NULL)
             .put("sha256", sha256(target))
 
         frames.put(record)
-        lastFrameTimestampNs = timestampNs
-        writeJsonAtomic(File(sessionDirectory, "metadata/frame_index.json"),
-            JSONObject().put("schema_version", UCP_VERSION).put("frames", frames))
-
-        val streams = manifest.getJSONObject("streams")
-        streams.put("frames", JSONObject()
-            .put("available", true)
-            .put("path", "metadata/frame_index.json")
-            .put("record_count", frames.length())
-            .put("unavailable_reason", JSONObject.NULL)
-            .put("format", "json-frame-index-v0.1.0"))
-        writeJsonAtomic(File(sessionDirectory, "manifest.json"), manifest)
+        try {
+            writeJsonAtomic(File(sessionDirectory, "metadata/frame_index.json"),
+                JSONObject().put("schema_version", UCP_VERSION).put("frames", frames))
+        } catch (failure: Exception) {
+            frames.remove(frames.length() - 1)
+            target.delete()
+            throw failure
+        }
+        lastCameraTimestampNs = cameraTimestampNs
+        updateStream("frames", "metadata/frame_index.json", frames.length().toLong(), "json-frame-index-v0.2.0")
     }
 
-    /** Append a raw, unmodified 3-axis IMU measurement to the session CSV. */
+    /** Append an unmodified Android SensorEvent; bias fields are used only for uncalibrated sensors. */
     @Synchronized
     fun appendImuSample(
         sensorType: String,
@@ -195,28 +217,95 @@ class UcpSessionWriter(private val sessionDirectory: File) {
         x: Float,
         y: Float,
         z: Float,
-        unit: String
+        unit: String,
+        biasX: Float? = null,
+        biasY: Float? = null,
+        biasZ: Float? = null
     ) {
         ensureWritable()
         require(timestampNs >= 0L) { "IMU timestamp must be non-negative" }
-        require(sensorType in setOf("accelerometer", "gyroscope")) { "Unsupported IMU sensor type" }
-        require(x.isFinite() && y.isFinite() && z.isFinite()) { "IMU samples must be finite" }
+        require(sensorType in setOf("accelerometer", "gyroscope", "accelerometer_uncalibrated", "gyroscope_uncalibrated")) {
+            "Unsupported IMU sensor type"
+        }
+        require(listOf(x, y, z, biasX, biasY, biasZ).filterNotNull().all { it.isFinite() }) {
+            "IMU samples must be finite"
+        }
         val file = File(sessionDirectory, "sensors/imu.csv")
         if (imuOutput == null) {
             imuOutput = FileOutputStream(file, true)
             if (file.length() == 0L) {
-                imuOutput!!.write("timestamp_monotonic_ns,sensor_type,sensor_id,accuracy,x,y,z,unit\n".toByteArray(Charsets.UTF_8))
+                imuOutput!!.write(("timestamp_ns,sensor_type,sensor_id,clock_domain,accuracy,x,y,z,bias_x,bias_y,bias_z,unit\n").toByteArray(Charsets.UTF_8))
             }
         }
-        val safeSensorId = sensorId.replace(',', '_').replace('\n', '_').replace('\r', '_')
-        val safeUnit = unit.replace(',', '_').replace('\n', '_').replace('\r', '_')
-        val line = "$timestampNs,$sensorType,$safeSensorId,$accuracy,$x,$y,$z,$safeUnit\n"
-        imuOutput!!.write(line.toByteArray(Charsets.UTF_8))
+        val fields = listOf(
+            timestampNs.toString(), sensorType, sensorId, IMU_CLOCK_DOMAIN, accuracy.toString(),
+            x.toString(), y.toString(), z.toString(), biasX?.toString().orEmpty(),
+            biasY?.toString().orEmpty(), biasZ?.toString().orEmpty(), unit
+        )
+        imuOutput!!.write((fields.joinToString(",") { csvField(it) } + "\n").toByteArray(Charsets.UTF_8))
         imuCount += 1
         imuBufferedCount += 1
-        if (imuCount == 1L || imuBufferedCount >= IMU_FLUSH_EVERY) {
+        if (imuCount == 1L || imuBufferedCount >= STREAM_FLUSH_EVERY) {
             flushImuStream()
             persistImuStreamMetadata()
+        }
+    }
+
+    /** Append a GNSS fix without converting its coordinates or height datum. */
+    @Synchronized
+    fun appendGnssFix(
+        elapsedRealtimeNs: Long,
+        elapsedRealtimeUncertaintyNs: Double?,
+        utcTimeMs: Long,
+        provider: String,
+        latitudeDegrees: Double,
+        longitudeDegrees: Double,
+        altitudeMeters: Double?,
+        horizontalAccuracyMeters: Float?,
+        verticalAccuracyMeters: Float?,
+        speedMetersPerSecond: Float?,
+        speedAccuracyMetersPerSecond: Float?,
+        bearingDegrees: Float?,
+        bearingAccuracyDegrees: Float?,
+        isMock: Boolean
+    ) {
+        ensureWritable()
+        require(elapsedRealtimeNs > lastGnssElapsedRealtimeNs) { "GNSS elapsed-realtime timestamps must strictly increase" }
+        require(elapsedRealtimeUncertaintyNs == null || elapsedRealtimeUncertaintyNs.isFinite() && elapsedRealtimeUncertaintyNs >= 0.0) {
+            "Invalid GNSS elapsed-realtime uncertainty"
+        }
+        require(utcTimeMs >= 0L && provider.isNotBlank()) { "GNSS UTC time and provider must be present" }
+        require(latitudeDegrees.isFinite() && latitudeDegrees in -90.0..90.0) { "Invalid GNSS latitude" }
+        require(longitudeDegrees.isFinite() && longitudeDegrees in -180.0..180.0) { "Invalid GNSS longitude" }
+        require(altitudeMeters == null || altitudeMeters.isFinite()) { "Invalid GNSS altitude" }
+        require(listOf(horizontalAccuracyMeters, verticalAccuracyMeters, speedMetersPerSecond,
+            speedAccuracyMetersPerSecond, bearingDegrees, bearingAccuracyDegrees)
+            .filterNotNull().all { it.isFinite() && it >= 0f }) {
+            "GNSS accuracy/speed/bearing values must be finite and non-negative"
+        }
+        require(bearingDegrees == null || bearingDegrees <= 360f) { "GNSS bearing must be within [0, 360] degrees" }
+        val file = File(sessionDirectory, "sensors/gnss.csv")
+        if (gnssOutput == null) {
+            gnssOutput = FileOutputStream(file, true)
+            if (file.length() == 0L) {
+                gnssOutput!!.write(("elapsed_realtime_ns,clock_domain,elapsed_realtime_uncertainty_ns,utc_time_ms,provider,latitude_deg,longitude_deg,altitude_m,altitude_reference,horizontal_accuracy_m,vertical_accuracy_m,speed_mps,speed_accuracy_mps,bearing_deg,bearing_accuracy_deg,is_mock\n").toByteArray(Charsets.UTF_8))
+            }
+        }
+        val fields = listOf(
+            elapsedRealtimeNs.toString(), ELAPSED_REALTIME_DOMAIN, elapsedRealtimeUncertaintyNs?.toString().orEmpty(),
+            utcTimeMs.toString(), provider, latitudeDegrees.toString(), longitudeDegrees.toString(), altitudeMeters?.toString().orEmpty(),
+            if (altitudeMeters != null) "WGS84_ELLIPSOID" else "unknown",
+            horizontalAccuracyMeters?.toString().orEmpty(), verticalAccuracyMeters?.toString().orEmpty(),
+            speedMetersPerSecond?.toString().orEmpty(), speedAccuracyMetersPerSecond?.toString().orEmpty(),
+            bearingDegrees?.toString().orEmpty(), bearingAccuracyDegrees?.toString().orEmpty(), isMock.toString()
+        )
+        gnssOutput!!.write((fields.joinToString(",") { csvField(it) } + "\n").toByteArray(Charsets.UTF_8))
+        lastGnssElapsedRealtimeNs = elapsedRealtimeNs
+        gnssCount += 1
+        gnssBufferedCount += 1
+        if (gnssCount == 1L || gnssBufferedCount >= STREAM_FLUSH_EVERY) {
+            flushGnssStream()
+            persistGnssStreamMetadata()
         }
     }
 
@@ -229,10 +318,13 @@ class UcpSessionWriter(private val sessionDirectory: File) {
         vendor: String? = null,
         version: Int? = null,
         minDelayUs: Int? = null,
-        measuredRateHz: Double? = null
+        measuredRateHz: Double? = null,
+        timestampSource: String? = null
     ) {
         ensureWritable()
-        require(sensorKey in setOf("accelerometer", "gyroscope", "gnss", "camera"))
+        require(sensorKey in setOf(
+            "accelerometer", "accelerometer_uncalibrated", "gyroscope", "gyroscope_uncalibrated", "gnss", "camera"
+        ))
         val statusFile = File(sessionDirectory, "sensors/sensor_status.json")
         val status = if (statusFile.exists()) JSONObject(statusFile.readText()) else JSONObject()
             .put("schema_version", UCP_VERSION).put("sensors", JSONObject())
@@ -242,6 +334,7 @@ class UcpSessionWriter(private val sessionDirectory: File) {
             .put("version", version ?: JSONObject.NULL)
             .put("min_delay_us", minDelayUs ?: JSONObject.NULL)
             .put("measured_rate_hz", measuredRateHz ?: JSONObject.NULL)
+            .put("timestamp_source", timestampSource ?: JSONObject.NULL)
         status.getJSONObject("sensors").put(sensorKey, sensor)
         writeJsonAtomic(statusFile, status)
     }
@@ -253,27 +346,49 @@ class UcpSessionWriter(private val sessionDirectory: File) {
         imuBufferedCount = 0
     }
 
-    private fun persistImuStreamMetadata() {
-        manifest.getJSONObject("streams").put("imu", JSONObject()
-            .put("available", true)
-            .put("path", "sensors/imu.csv")
-            .put("record_count", imuCount)
-            .put("unavailable_reason", JSONObject.NULL)
-            .put("format", "csv-imu-raw-v0.1.0"))
+    @Synchronized
+    fun flushGnssStream() {
+        gnssOutput?.flush()
+        gnssOutput?.fd?.sync()
+        gnssBufferedCount = 0
+    }
+
+    private fun persistImuStreamMetadata() = updateStream(
+        "imu", "sensors/imu.csv", imuCount, "csv-imu-raw-v0.2.0"
+    )
+
+    private fun persistGnssStreamMetadata() = updateStream(
+        "gnss", "sensors/gnss.csv", gnssCount, "csv-gnss-raw-v0.2.0"
+    )
+
+    private fun updateStream(name: String, path: String, count: Long, format: String) {
+        ensureWritable()
+        manifest.getJSONObject("streams").put(name, JSONObject()
+            .put("available", count > 0)
+            .put("path", if (count > 0) path else JSONObject.NULL)
+            .put("record_count", count)
+            .put("unavailable_reason", if (count > 0) JSONObject.NULL else "No records recorded")
+            .put("format", if (count > 0) format else JSONObject.NULL))
         writeJsonAtomic(File(sessionDirectory, "manifest.json"), manifest)
     }
 
     @Synchronized
     fun finalizeSession() {
         ensureWritable()
-        require(frames.length() > 0) { "Cannot close an empty capture session" }
+        require(frames.length() > 0) { "Cannot close a session without at least one captured frame" }
+        validateIndexedFrameFiles()
+        updateStream("frames", "metadata/frame_index.json", frames.length().toLong(), "json-frame-index-v0.2.0")
         flushImuStream()
+        flushGnssStream()
         if (imuCount > 0) persistImuStreamMetadata()
+        if (gnssCount > 0) persistGnssStreamMetadata()
         imuOutput?.close()
         imuOutput = null
+        gnssOutput?.close()
+        gnssOutput = null
 
         val endNs = SystemClock.elapsedRealtimeNanos()
-        require(endNs > startMonotonicNs) { "Invalid session end timestamp" }
+        require(endNs > startElapsedRealtimeNs) { "Invalid session end timestamp" }
         manifest.getJSONObject("session")
             .put("status", "closed")
             .put("closed_utc", utcNow())
@@ -282,6 +397,7 @@ class UcpSessionWriter(private val sessionDirectory: File) {
         writeJsonAtomic(File(sessionDirectory, "manifest.json"), manifest)
         try {
             writeChecksums()
+            check(verifyChecksums()) { "UCP checksum verification failed after finalization" }
             closed = true
         } catch (exception: Exception) {
             manifest.getJSONObject("session").put("status", "incomplete")
@@ -289,22 +405,40 @@ class UcpSessionWriter(private val sessionDirectory: File) {
             manifest.getJSONObject("session").put("end_monotonic_ns", JSONObject.NULL)
             manifest.getJSONObject("integrity").put("verified", JSONObject.NULL)
             writeJsonAtomic(File(sessionDirectory, "manifest.json"), manifest)
+            runCatching { writeChecksums() }
             throw exception
         }
     }
 
     @Synchronized
-    fun abort() {
+    fun abort(reason: String = "Capture interrupted") {
         if (!started || closed) return
-        flushImuStream()
-        if (imuCount > 0) persistImuStreamMetadata()
-        imuOutput?.close()
+        runCatching { flushImuStream() }
+        runCatching { flushGnssStream() }
+        if (imuCount > 0) runCatching { persistImuStreamMetadata() }
+        if (gnssCount > 0) runCatching { persistGnssStreamMetadata() }
+        runCatching { imuOutput?.close() }
+        runCatching { gnssOutput?.close() }
         imuOutput = null
-        manifest.getJSONObject("session").put("status", "incomplete")
+        gnssOutput = null
+        manifest.getJSONObject("session")
+            .put("status", "incomplete")
+            .put("closed_utc", JSONObject.NULL)
+            .put("end_monotonic_ns", JSONObject.NULL)
+            .put("notes", reason.take(1000))
         manifest.getJSONObject("integrity").put("verified", JSONObject.NULL)
         writeJsonAtomic(File(sessionDirectory, "manifest.json"), manifest)
+        // Incomplete sessions are still useful datasets. Keep a verifiable
+        // checksum inventory without claiming the package was fully finalized.
+        runCatching { writeChecksums() }
         started = false
     }
+
+    @Synchronized
+    fun sessionRoot(): File = sessionDirectory
+
+    private fun cameraClockDomainFor(cameraId: String, source: String): String =
+        if (source == "realtime") ELAPSED_REALTIME_DOMAIN else "camera2_unknown:$cameraId"
 
     private fun ensureWritable() {
         check(started && !closed) { "UCP session is not open for writing" }
@@ -339,6 +473,45 @@ class UcpSessionWriter(private val sessionDirectory: File) {
         writeTextAtomic(checksum, text)
     }
 
+
+
+    private fun validateIndexedFrameFiles() {
+        val indexed = (0 until frames.length()).map { index ->
+            frames.getJSONObject(index).getString("relative_path")
+        }.toSet()
+        val framesRoot = File(sessionDirectory, "frames")
+        val actual = framesRoot.walkTopDown().filter { it.isFile }.map { file ->
+            require(!Files.isSymbolicLink(file.toPath())) { "Symlinks are forbidden in frames/" }
+            file.relativeTo(sessionDirectory).invariantSeparatorsPath
+        }.toSet()
+        require(actual == indexed) {
+            "Frame directory and frame index differ; unindexed=${actual - indexed}, missing=${indexed - actual}"
+        }
+    }
+
+    private fun verifyChecksums(): Boolean {
+        val checksum = File(sessionDirectory, "checksums.sha256")
+        if (!checksum.isFile) return false
+        val expectedFiles = mutableSetOf<String>()
+        for (line in checksum.readLines(Charsets.UTF_8)) {
+            if (line.isBlank() || line.startsWith("#")) continue
+            val separator = line.indexOf("  ")
+            if (separator != 64) return false
+            val expectedDigest = line.substring(0, separator).lowercase()
+            val relative = line.substring(separator + 2)
+            if (relative.startsWith("/") || relative.contains("\\") || relative.split('/').any { it.isBlank() || it == ".." }) return false
+            if (!expectedFiles.add(relative)) return false
+            val file = File(sessionDirectory, relative).canonicalFile
+            if (!file.path.startsWith(sessionDirectory.canonicalPath + File.separator) || !file.isFile) return false
+            if (sha256(file) != expectedDigest) return false
+        }
+        val actualFiles = sessionDirectory.walkTopDown()
+            .filter { it.isFile && it.canonicalFile != checksum.canonicalFile }
+            .map { it.relativeTo(sessionDirectory).invariantSeparatorsPath }
+            .toSet()
+        return expectedFiles == actualFiles
+    }
+
     private fun unavailableStream(reason: String) = JSONObject()
         .put("available", false)
         .put("path", JSONObject.NULL)
@@ -349,8 +522,22 @@ class UcpSessionWriter(private val sessionDirectory: File) {
     private fun sensorStatus(available: Boolean, reason: String?) = JSONObject()
         .put("available", available)
         .put("reason", reason ?: JSONObject.NULL)
+        .put("name", JSONObject.NULL)
+        .put("vendor", JSONObject.NULL)
+        .put("version", JSONObject.NULL)
+        .put("min_delay_us", JSONObject.NULL)
+        .put("measured_rate_hz", JSONObject.NULL)
+        .put("timestamp_source", JSONObject.NULL)
+
+    private fun csvField(value: String): String {
+        if (!value.contains(',') && !value.contains('"') && !value.contains('\n') && !value.contains('\r')) return value
+        return "\"" + value.replace("\"", "\"\"") + "\""
+    }
 
     private fun utcNow(): String = DateTimeFormatter.ISO_INSTANT.format(Instant.now())
+
+    private fun sha256(bytes: ByteArray): String = MessageDigest.getInstance("SHA-256").digest(bytes)
+        .joinToString("") { byte -> "%02x".format(byte) }
 
     private fun sha256(file: File): String {
         val digest = MessageDigest.getInstance("SHA-256")

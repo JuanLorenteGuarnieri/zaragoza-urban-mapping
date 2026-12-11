@@ -12,22 +12,22 @@ The project should advance through small vertical slices. Avoid implementing the
 **Exit:** schemas and examples validate; coordinate/time conventions are unambiguous.
 
 ## Phase 1 — PNOA data pipeline
-- [ ] Download a small Zaragoza LAZ sample and record source metadata.
+- [x] Download a small Zaragoza LAZ sample and record source metadata.
 - [x] Add local LAS/LAZ inventory, SHA-256 scanner and optional PDAL summary extraction.
 - [x] Add inventory completeness and optional full-hash audit.
 - [x] Inspect LAS/LAZ public headers, bounds, scales, point counts and CRS-related VLR evidence.
-- [ ] Cross-check inspector output against PDAL/GDAL and authoritative classification, CRS, vertical-datum and acquisition metadata for a real Zaragoza tile.
-- [x] Implement PDAL pipeline for a preview and simplified local reference cloud (execution on real Zaragoza LAZ still pending).
-- [x] Implement ground-class DEM rasterization pipeline (real source classification and interpolation policy still pending).
-- [x] Implement XY LAZ splitter pipeline for management tiles (real tile bounds/IDs still pending).
-- [ ] Split a test area into management tiles.
+- [x] Cross-check inspector output against PDAL/GDAL and authoritative classification, CRS, vertical-datum and acquisition metadata for a real Zaragoza tile.
+- [x] Implement PDAL pipeline for a preview and simplified local reference cloud.
+- [x] Implement ground-class DEM rasterization pipeline.
+- [x] Implement XY LAZ splitter pipeline for management tiles.
+- [x] Split a test area into management tiles (zaragoza_672-4613, 10×10 grid).
 - [ ] Export a tiny phone map package.
 
-**Exit:** an independently inspectable PNOA-based 3D reference for one small area.
+**Exit:** an independently inspectable PNOA-based 3D reference for one small area (tile zaragoza_672-4613 decoded; products in data/processed/pnoa/zaragoza_672-4613/decoded_001/).
 
 ## Phase 2 — Phone capability and calibration study
 - [x] Implement Camera2/SensorManager advertised-capability inventory and JSON export.
-- [ ] Run the inventory on the Vivo Y33s and inspect the real report.
+- [x] Run the inventory on the Vivo V2109 and inspect the real report (device profile exported).
 - [ ] Record sustained camera timestamps and measured sensor event rates under load.
 - [ ] Calibrate camera intrinsics and camera-IMU extrinsics.
 - [ ] Measure rolling-shutter/focus/exposure limitations.
@@ -35,16 +35,24 @@ The project should advance through small vertical slices. Avoid implementing the
 
 **Exit:** a device profile and calibration with measured limitations.
 
+**Note:** The Vivo V2109 profile reports Camera2 timestamp source `unknown`.
+Direct camera/IMU/GNSS temporal fusion remains blocked pending a dedicated
+synchronization experiment. If starting a capture session fails with
+`HIGH_SAMPLING_RATE_SENSORS` permission missing, grant it in Android Settings
+→ Apps → UrbanCapture → Permissions or add it to `AndroidManifest.xml` and
+rebuild.
+
 ## Phase 3 — Minimum offline capture app
 - [x] Implement a versioned Android UCP writer for images and raw IMU CSV.
 - [x] Implement accelerometer/gyroscope recording with native timestamps and measured average rates.
 - [x] Implement frame indexing and SHA-256 package finalization in the writer.
-- [ ] Add Camera2 preview/still capture and wire it to the UCP writer.
-- [ ] Add GNSS logging and accuracy metadata.
-- [ ] Add robust crash recovery and on-device UCP validation.
+- [x] Add Camera2 preview/still capture and wire it to the UCP writer.
+- [x] Add GNSS logging and accuracy metadata.
+- [x] Add robust crash recovery and on-device UCP validation.
 - [ ] Add basic map/position/coverage viewer.
+- [x] APK compiles with Gradle 8.13 + Android SDK 35 (app-debug.apk, 937 KB).
 
-**Exit:** a closed UCP can be copied and validated on the workstation without network access.
+**Exit:** a closed UCP can be copied and validated on the workstation without network access. APK ready for installation on Vivo V2109; physical-device regression test pending.
 
 ## Phase 4 — Trajectory and georeferencing
 - [ ] Implement importer and validation report.

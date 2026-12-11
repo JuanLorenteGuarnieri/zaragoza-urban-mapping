@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://example.invalid/urban-zaragoza/schemas/ucp/frame-index.schema.json",
-  "title": "UCP frame index",
+  "title": "UCP 0.2.0 camera frame index",
   "type": "object",
   "required": [
     "schema_version",
@@ -9,7 +9,7 @@
   ],
   "properties": {
     "schema_version": {
-      "const": "0.1.0"
+      "const": "0.2.0"
     },
     "frames": {
       "type": "array",
@@ -18,21 +18,47 @@
         "required": [
           "frame_id",
           "relative_path",
-          "timestamp_monotonic_ns",
+          "camera_timestamp_ns",
+          "camera_timestamp_source",
           "clock_domain",
+          "elapsed_realtime_comparable",
+          "image_callback_elapsed_realtime_ns",
           "width",
           "height",
           "kind",
-          "sha256"
+          "camera_id",
+          "sensor_orientation_degrees",
+          "jpeg_orientation_degrees",
+          "sha256",
+          "capture_result_available"
         ],
         "properties": {
           "frame_id": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           },
           "relative_path": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           },
-          "timestamp_monotonic_ns": {
+          "camera_timestamp_ns": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "camera_timestamp_source": {
+            "enum": [
+              "unknown",
+              "realtime"
+            ]
+          },
+          "clock_domain": {
+            "type": "string",
+            "minLength": 1
+          },
+          "elapsed_realtime_comparable": {
+            "type": "boolean"
+          },
+          "image_callback_elapsed_realtime_ns": {
             "type": "integer",
             "minimum": 0
           },
@@ -42,9 +68,6 @@
               "null"
             ],
             "format": "date-time"
-          },
-          "clock_domain": {
-            "type": "string"
           },
           "width": {
             "type": "integer",
@@ -62,10 +85,18 @@
             ]
           },
           "camera_id": {
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": "string",
+            "minLength": 1
+          },
+          "sensor_orientation_degrees": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 359
+          },
+          "jpeg_orientation_degrees": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 359
           },
           "exposure_time_ns": {
             "type": [
@@ -90,6 +121,9 @@
           "sha256": {
             "type": "string",
             "pattern": "^[a-fA-F0-9]{64}$"
+          },
+          "capture_result_available": {
+            "type": "boolean"
           }
         },
         "additionalProperties": false

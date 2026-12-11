@@ -2,6 +2,7 @@ import org.urbanzaragoza.capture.capture.CaptureBackend
 import org.urbanzaragoza.capture.capture.CapturePreflightReport
 import org.urbanzaragoza.capture.capture.CaptureSessionController
 import org.urbanzaragoza.capture.keyframes.KeyframeSelector
+import org.urbanzaragoza.capture.time.CameraTimestampPolicy
 
 private class FakeCaptureBackend(
     var preflight: CapturePreflightReport = CapturePreflightReport(
@@ -72,6 +73,18 @@ private fun selectorTests() {
         KeyframeSelector(KeyframeSelector.Config(idealBaselineMetres = 0.1))
     }.isFailure
     check(invalidConfigRejected)
+}
+
+private fun timestampPolicyTests() {
+    val unknown = CameraTimestampPolicy.describe(CameraTimestampPolicy.Source.UNKNOWN, "0")
+    check(unknown.clockDomain == "camera2_unknown:0")
+    check(!unknown.comparableToElapsedRealtime)
+
+    val realtime = CameraTimestampPolicy.describe(CameraTimestampPolicy.Source.REALTIME, "0")
+    check(realtime.clockDomain == "android_elapsed_realtime_ns")
+    check(realtime.comparableToElapsedRealtime)
+
+    check(runCatching { CameraTimestampPolicy.describe(CameraTimestampPolicy.Source.UNKNOWN, "") }.isFailure)
 }
 
 private fun controllerTests() {
@@ -147,6 +160,7 @@ private fun controllerTests() {
 
 fun main() {
     selectorTests()
+    timestampPolicyTests()
     controllerTests()
     println("Kotlin core tests: PASS")
 }

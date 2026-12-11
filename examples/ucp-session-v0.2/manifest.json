@@ -1,0 +1,53 @@
+{
+  "schema_version": "0.2.0",
+  "ucp_version": "0.2.0",
+  "session": {
+    "session_id": "4e8cc340-8014-48da-8e5e-2b12cc8b0b0a",
+    "status": "incomplete",
+    "created_utc": "2026-12-11T13:00:00Z",
+    "closed_utc": null,
+    "start_monotonic_ns": 1000000000,
+    "end_monotonic_ns": null,
+    "notes": "SYNTHETIC EXAMPLE ONLY; not recorded on the Vivo device."
+  },
+  "device": {
+    "manufacturer": "vivo",
+    "model": "V2109",
+    "android_api": 33,
+    "app_version": "0.4.0-dev",
+    "build_fingerprint": null,
+    "device_profile_id": null
+  },
+  "time_model": {
+    "primary_clock_domain": "android_elapsed_realtime_ns",
+    "utc_mapping_available": false,
+    "mapping_method": null,
+    "estimated_offset_ns": null,
+    "estimated_drift_ppm": null,
+    "uncertainty_ns": null,
+    "camera_clock_policy": "Camera2 SENSOR_TIMESTAMP is comparable to elapsed realtime only for timestamp source REALTIME.",
+    "imu_clock_domain": "android_sensor_event_elapsed_realtime_ns",
+    "gnss_clock_domain": "android_elapsed_realtime_ns"
+  },
+  "coordinate_reference": {
+    "gnss_source_crs": "EPSG:4326",
+    "project_horizontal_epsg": 25830,
+    "height_reference": "WGS84_ELLIPSOID when Android Location has altitude; otherwise unknown",
+    "vertical_transform_applied": false,
+    "vertical_transform_id": null
+  },
+  "streams": {
+    "frames": {"available": false, "path": null, "record_count": 0, "unavailable_reason": "synthetic example", "format": null},
+    "imu": {"available": false, "path": null, "record_count": 0, "unavailable_reason": "synthetic example", "format": null},
+    "gnss": {"available": false, "path": null, "record_count": 0, "unavailable_reason": "synthetic example", "format": null},
+    "provisional_tracking": {"available": false, "path": null, "record_count": 0, "unavailable_reason": "not implemented", "format": null}
+  },
+  "calibration": {
+    "device_info": null,
+    "camera_intrinsics": null,
+    "camera_imu_extrinsics": null,
+    "imu_calibration": null
+  },
+  "reference_map": null,
+  "integrity": {"algorithm": "SHA-256", "checksum_file": "checksums.sha256", "verified": null}
+}

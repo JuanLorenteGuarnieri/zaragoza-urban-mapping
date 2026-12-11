@@ -30,8 +30,8 @@ interface CaptureBackend {
  *
  * The class owns ordering and failure semantics, not Camera2 or SensorManager
  * objects. Its backend is injected so the lifecycle can be tested on a JVM
- * without a physical phone. Crash recovery still requires persistent session
- * inspection on the next process start and is not supplied by this controller.
+ * without a physical phone. Persistent crash recovery is handled separately by
+ * UcpSessionRecovery on the next application startup.
  */
 class CaptureSessionController(private val backend: CaptureBackend) {
     enum class State {

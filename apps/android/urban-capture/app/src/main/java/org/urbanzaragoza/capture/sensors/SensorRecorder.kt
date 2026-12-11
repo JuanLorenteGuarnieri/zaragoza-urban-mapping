@@ -9,7 +9,7 @@ import android.os.Handler
 import android.os.HandlerThread
 import org.urbanzaragoza.capture.ucp.UcpSessionWriter
 
-/** Sensor inventory and raw accelerometer/gyroscope recorder. */
+/** Sensor inventory and raw IMU recorder abstraction. */
 interface SensorRecorder {
     fun enumerateSensors(): List<Map<String, Any?>>
     fun start()
@@ -17,8 +17,9 @@ interface SensorRecorder {
 }
 
 /**
- * Records native Android sensor event values and timestamps without axis or
- * unit conversion. The event timestamp is preserved for offline calibration.
+ * Records calibrated and uncalibrated accelerometer/gyroscope streams.
+ * SensorEvent.timestamp is preserved in Android's elapsed-realtime time base;
+ * no axis, unit or bias conversion is performed here.
  */
 class AndroidSensorRecorder(
     context: Context,
@@ -29,8 +30,20 @@ class AndroidSensorRecorder(
     private var workerHandler: Handler? = null
     private val registeredSensors = mutableMapOf<Int, Sensor>()
     @Volatile private var running = false
-    private data class RateStats(var firstTimestampNs: Long = -1L, var lastTimestampNs: Long = -1L, var count: Long = 0L)
+
+    private data class RateStats(
+        var firstTimestampNs: Long = -1L,
+        var lastTimestampNs: Long = -1L,
+        var count: Long = 0L
+    )
     private val rateStats = mutableMapOf<Int, RateStats>()
+
+    private val requestedTypes = listOf(
+        Sensor.TYPE_ACCELEROMETER,
+        Sensor.TYPE_ACCELEROMETER_UNCALIBRATED,
+        Sensor.TYPE_GYROSCOPE,
+        Sensor.TYPE_GYROSCOPE_UNCALIBRATED
+    )
 
     override fun enumerateSensors(): List<Map<String, Any?>> =
         sensorManager.getSensorList(Sensor.TYPE_ALL).map { sensor ->
@@ -56,12 +69,18 @@ class AndroidSensorRecorder(
         val handler = Handler(thread.looper)
         workerThread = thread
         workerHandler = handler
+        running = true
 
-        listOf(Sensor.TYPE_ACCELEROMETER, Sensor.TYPE_GYROSCOPE).forEach { sensorType ->
+        val availableTypes = sensorManager.getSensorList(Sensor.TYPE_ALL).map { it.type }.toSet()
+        requestedTypes.forEach { sensorType ->
             val key = sensorTypeName(sensorType)
+            if (sensorType !in availableTypes) {
+                sessionWriter.updateSensorStatus(key, false, "device does not expose this sensor")
+                return@forEach
+            }
             val sensor = sensorManager.getDefaultSensor(sensorType)
             if (sensor == null) {
-                sessionWriter.updateSensorStatus(key, false, "device does not expose this sensor")
+                sessionWriter.updateSensorStatus(key, false, "sensor is listed but no default instance is available")
                 return@forEach
             }
             val registered = sensorManager.registerListener(
@@ -75,33 +94,57 @@ class AndroidSensorRecorder(
                 rateStats[sensorType] = RateStats()
                 sessionWriter.updateSensorStatus(
                     key,
-                    true,
-                    null,
+                    available = true,
+                    reason = null,
+                    name = sensor.name,
+                    vendor = sensor.vendor,
+                    version = sensor.version,
+                    minDelayUs = sensor.minDelay,
+                    timestampSource = "SensorEvent.timestamp (elapsed realtime since boot)"
+                )
+            } else {
+                sessionWriter.updateSensorStatus(
+                    key,
+                    available = false,
+                    reason = "SensorManager rejected listener registration",
                     name = sensor.name,
                     vendor = sensor.vendor,
                     version = sensor.version,
                     minDelayUs = sensor.minDelay
                 )
-            } else {
-                sessionWriter.updateSensorStatus(key, false, "SensorManager rejected listener registration",
-                    sensor.name, sensor.vendor, sensor.version, sensor.minDelay)
             }
         }
-        running = true
+        val hasAccelerometer = registeredSensors.keys.any {
+            it == Sensor.TYPE_ACCELEROMETER || it == Sensor.TYPE_ACCELEROMETER_UNCALIBRATED
+        }
+        val hasGyroscope = registeredSensors.keys.any {
+            it == Sensor.TYPE_GYROSCOPE || it == Sensor.TYPE_GYROSCOPE_UNCALIBRATED
+        }
+        if (!hasAccelerometer || !hasGyroscope) {
+            // Do not allow the UI to report a usable inertial capture when one
+            // of the two essential motion channels failed to register.
+            stopAndFlush()
+            val missing = buildList {
+                if (!hasAccelerometer) add("accelerometer")
+                if (!hasGyroscope) add("gyroscope")
+            }.joinToString(" and ")
+            throw IllegalStateException("Could not register a usable $missing stream")
+        }
     }
 
     override fun onSensorChanged(event: SensorEvent) {
         if (!running || event.values.size < 3) return
-        val type = when (event.sensor.type) {
-            Sensor.TYPE_ACCELEROMETER -> "accelerometer"
-            Sensor.TYPE_GYROSCOPE -> "gyroscope"
-            else -> return
-        }
+        val type = sensorTypeName(event.sensor.type)
+        if (type !in setOf(
+                "accelerometer", "gyroscope", "accelerometer_uncalibrated", "gyroscope_uncalibrated"
+            )) return
         val stats = rateStats[event.sensor.type] ?: return
         if (stats.firstTimestampNs < 0L) stats.firstTimestampNs = event.timestamp
         stats.lastTimestampNs = event.timestamp
         stats.count += 1
-        val unit = if (type == "accelerometer") "m/s^2" else "rad/s"
+
+        val isAccelerometer = type.startsWith("accelerometer")
+        val isUncalibrated = type.endsWith("uncalibrated")
         sessionWriter.appendImuSample(
             sensorType = type,
             sensorId = "${event.sensor.vendor}:${event.sensor.name}:${event.sensor.version}",
@@ -110,21 +153,25 @@ class AndroidSensorRecorder(
             x = event.values[0],
             y = event.values[1],
             z = event.values[2],
-            unit = unit
+            unit = if (isAccelerometer) "m/s^2" else "rad/s",
+            biasX = if (isUncalibrated && event.values.size >= 6) event.values[3] else null,
+            biasY = if (isUncalibrated && event.values.size >= 6) event.values[4] else null,
+            biasZ = if (isUncalibrated && event.values.size >= 6) event.values[5] else null
         )
     }
 
     override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {
-        // Per-sample accuracy is stored in imu.csv; no separate event is needed.
+        // Per-sample accuracy is stored in imu.csv.
     }
 
     @Synchronized
     override fun stopAndFlush() {
-        if (!running) return
+        if (!running && workerThread == null) return
         sensorManager.unregisterListener(this)
-        running = false
         workerThread?.quitSafely()
         workerThread?.join()
+        running = false
+
         registeredSensors.forEach { (type, sensor) ->
             val key = sensorTypeName(type)
             val stats = rateStats[type]
@@ -140,7 +187,8 @@ class AndroidSensorRecorder(
                 vendor = sensor.vendor,
                 version = sensor.version,
                 minDelayUs = sensor.minDelay,
-                measuredRateHz = measuredRate
+                measuredRateHz = measuredRate,
+                timestampSource = "SensorEvent.timestamp (elapsed realtime since boot)"
             )
         }
         workerThread = null
@@ -152,9 +200,9 @@ class AndroidSensorRecorder(
 
     private fun sensorTypeName(type: Int): String = when (type) {
         Sensor.TYPE_ACCELEROMETER -> "accelerometer"
+        Sensor.TYPE_ACCELEROMETER_UNCALIBRATED -> "accelerometer_uncalibrated"
         Sensor.TYPE_GYROSCOPE -> "gyroscope"
-        Sensor.TYPE_MAGNETIC_FIELD -> "magnetometer"
-        Sensor.TYPE_PRESSURE -> "barometer"
+        Sensor.TYPE_GYROSCOPE_UNCALIBRATED -> "gyroscope_uncalibrated"
         else -> "sensor_$type"
     }
 }

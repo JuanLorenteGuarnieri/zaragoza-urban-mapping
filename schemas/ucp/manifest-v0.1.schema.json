@@ -1,0 +1,310 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/urban-zaragoza/schemas/ucp/manifest.schema.json",
+  "title": "Urban Capture Package manifest",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "ucp_version",
+    "session",
+    "device",
+    "time_model",
+    "coordinate_reference",
+    "streams",
+    "integrity"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.1.0"
+    },
+    "ucp_version": {
+      "const": "0.1.0"
+    },
+    "session": {
+      "type": "object",
+      "required": [
+        "session_id",
+        "status",
+        "created_utc",
+        "start_monotonic_ns"
+      ],
+      "properties": {
+        "session_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "status": {
+          "enum": [
+            "recording",
+            "incomplete",
+            "closed"
+          ]
+        },
+        "created_utc": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "closed_utc": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "start_monotonic_ns": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "end_monotonic_ns": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "notes": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "device": {
+      "type": "object",
+      "required": [
+        "manufacturer",
+        "model",
+        "android_api"
+      ],
+      "properties": {
+        "manufacturer": {
+          "type": "string"
+        },
+        "model": {
+          "type": "string"
+        },
+        "android_api": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "app_version": {
+          "type": "string"
+        },
+        "build_fingerprint": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "device_profile_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "time_model": {
+      "type": "object",
+      "required": [
+        "primary_clock_domain",
+        "utc_mapping_available"
+      ],
+      "properties": {
+        "primary_clock_domain": {
+          "type": "string"
+        },
+        "utc_mapping_available": {
+          "type": "boolean"
+        },
+        "mapping_method": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "estimated_offset_ns": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "estimated_drift_ppm": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "uncertainty_ns": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "coordinate_reference": {
+      "type": "object",
+      "required": [
+        "gnss_source_crs",
+        "height_reference"
+      ],
+      "properties": {
+        "gnss_source_crs": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "project_horizontal_epsg": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "height_reference": {
+          "type": "string"
+        },
+        "vertical_transform_applied": {
+          "type": "boolean"
+        },
+        "vertical_transform_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "streams": {
+      "type": "object",
+      "required": [
+        "frames",
+        "imu",
+        "gnss"
+      ],
+      "properties": {
+        "frames": {
+          "$ref": "#/$defs/stream"
+        },
+        "imu": {
+          "$ref": "#/$defs/stream"
+        },
+        "gnss": {
+          "$ref": "#/$defs/stream"
+        },
+        "provisional_tracking": {
+          "$ref": "#/$defs/stream"
+        }
+      },
+      "additionalProperties": false
+    },
+    "calibration": {
+      "type": "object",
+      "properties": {
+        "camera_intrinsics": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "camera_imu_extrinsics": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "imu_calibration": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "reference_map": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "map_release_id": {
+          "type": "string"
+        },
+        "map_version": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "map_release_id",
+        "map_version"
+      ],
+      "additionalProperties": false
+    },
+    "integrity": {
+      "type": "object",
+      "required": [
+        "algorithm",
+        "checksum_file"
+      ],
+      "properties": {
+        "algorithm": {
+          "const": "SHA-256"
+        },
+        "checksum_file": {
+          "type": "string"
+        },
+        "verified": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "$defs": {
+    "stream": {
+      "type": "object",
+      "required": [
+        "available",
+        "path",
+        "record_count"
+      ],
+      "properties": {
+        "available": {
+          "type": "boolean"
+        },
+        "path": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "record_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unavailable_reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "format": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

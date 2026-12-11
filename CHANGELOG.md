@@ -1,3 +1,59 @@
+## 0.7.0 — UCP capture diagnostics and processing gates
+
+### Added
+- Added `analyze-session` for validated UCP 0.1/0.2 sessions, with independent frame and ImageReader callback timing summaries.
+- Added per-sensor IMU rate/interval analysis, GNSS accuracy and mock-fix summaries, frame dimensions/storage summary and dependency-free JPEG SOF dimension inspection.
+- Added explicit camera/IMU time-domain gating: `UNKNOWN` camera clocks remain blocked; `REALTIME` only establishes domain comparability, not synchronization residual or calibration.
+- Added processing gates and field recommendations while keeping the original UCP immutable; external JSON report output is atomic and forbidden inside the session directory.
+- Added tests for valid/corrupt JPEG headers, image dimension mismatch, incomplete sessions, GNSS/IMU timing overlap, UNKNOWN/REALTIME camera clock semantics and CLI report output safety.
+- Added optional Pillow/NumPy per-image sharpness, luminance/clipping and duplicate-candidate diagnostics. The metrics are thumbnail-based heuristics and never auto-delete frames; `--skip-image-pixels` keeps large-session structural diagnostics fast.
+- Added detailed operator guide in `docs/26-ucp-session-analysis.md`.
+
+### Verification
+- Python unit tests: 83 passed; 5 errors are missing optional dependencies (`rasterio`, `pyproj`), not permission or logic failures. All symlink/permission-sensitive tests pass (WinError 1314 resolved with sufficient privilege).
+- `validate_project.py`: 23 JSON files and 8 schema/example pairs validated.
+- C++ CTest passes with Ninja generator + MSVC x64 (`urban_core_tests`: 1/1).
+- Android APK compiled successfully at
+  `apps/android/urban-capture/app/build/outputs/apk/debug/app-debug.apk`
+  (937 KB) using Gradle 8.13 + Android SDK 35. Requires a physical-device
+  regression run on the Vivo V2109 against the latest source state.
+- Real PNOA LAZ tile decoded: `PNOA_2023_ARA_672-4613_H30_NPC02.laz` (~73 MB),
+  9,084,799 points; products in `data/processed/pnoa/zaragoza_672-4613/decoded_001/`.
+
+### Remaining validation
+- Run the rebuilt APK on Vivo V2109 and execute stationary/walking field tests.
+- Import the resulting real UCP ZIP and inspect actual measured sensor rates,
+  JPEG dimensions, GNSS accuracy and capture-result pairing.
+- Camera2 timestamp source remains `unknown` in the supplied device profile;
+  camera/IMU synchronization is still blocked.
+- On capture start, if the device reports `HIGH_SAMPLING_RATE_SENSORS` permission
+  missing, grant it through Android Settings → Apps → UrbanCapture → Permissions
+  or add it to the app manifest before building.
+
+## 0.6.0 — Vivo field-capture integration and safe UCP ZIP import
+
+### Added and improved
+- Wired the Android foreground capture flow through Camera2 preview/manual JPEG keyframes, calibrated and uncalibrated IMU recording, optional GPS-provider logging and UCP 0.2.0 output.
+- Kept Camera2 `SENSOR_TIMESTAMP` in its declared clock domain; callback elapsed-realtime is recorded separately and is never substituted for exposure time.
+- Added Camera2 JPEG stream-size fallback, low-storage refusal, capture-result pairing and orderly draining of an in-flight keyframe before stopping.
+- Added startup recovery for interrupted sessions, preserving `incomplete` status, supporting UCP 0.1/0.2 stream format labels and removing only abandoned atomic-write temporary files.
+- Recovery truncates only an incomplete trailing CSV row before recounting streams and rebuilding a checksum inventory.
+- Added `import-session-zip`: safe, staged extraction of Android UCP ZIPs with path/symlink/duplicate/encryption/size checks and full UCP validation before publication.
+- Added eight archive-import tests covering nested/flat ZIPs, path traversal, symlinks, tampering, duplicate entries and size limits.
+- Updated Android module, UCP, device validation and field-capture documentation to match the supplied Vivo V2109 profile and implemented workflow.
+
+### Verification
+- Python unit tests: 72 passed.
+- Repository JSON/schema validation: 22 JSON files and 8 schema/example pairs passed.
+- Kotlin/JVM core test harness passed.
+- Android Gradle APK build was not run in this environment because no Android SDK is configured; the user previously supplied a device-generated profile and reports having installed/tested an APK from the uploaded project. The additional source changes in this release still require a rebuild/device regression check.
+
+### Remaining field gates
+- Test real image stream combinations, frame timestamps and image/result pairing on the Vivo after rebuilding.
+- Measure actual IMU event rates/jitter, GNSS fix quality, storage throughput and thermal behaviour.
+- Camera/IMU clock synchronization remains blocked by the reported Camera2 timestamp source `unknown`.
+- VIO/SLAM, calibration, mapping, photogrammetry, fusion and mobile map activation remain unimplemented.
+
 ## 0.5.1 — PNOA decoder hardening and reproducible audit products
 
 ### Fixed and improved

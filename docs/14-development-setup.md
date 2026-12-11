@@ -29,22 +29,41 @@ python -m unittest discover -s tests/python -v
 
 ## Android
 
-Open `apps/android/urban-capture/` in Android Studio. The project is configured
-for compile/target SDK 35 and min SDK 26. The current app includes a Camera2 and
-sensor capability probe, a UCP writer, and accelerometer/gyroscope logging.
+Build without Android Studio using Gradle 8.13 and Android SDK 35:
 
-No Gradle wrapper or Android SDK is bundled. Generate/use a Gradle wrapper from
-the Gradle version compatible with the pinned Android Gradle Plugin, then build
-on a machine with the Android SDK installed. The Android source was not
-compiled in the repository-authoring environment, so successful Android Studio
-build and Vivo Y33s field checks are explicit acceptance gates.
+```powershell
+# Configure SDK location
+$env:ANDROID_HOME = "C:\Android\sdk"
+Set-Content apps\android\urban-capture\local.properties "sdk.dir=C:/Android/sdk"
+
+# Build debug APK
+cd apps\android\urban-capture
+C:\Android\gradle-8.13\bin\gradle.bat assembleDebug --no-daemon
+
+# Install on Vivo V2109
+adb install -r .\app\build\outputs\apk\debug\app-debug.apk
+```
+
+Alternatively open `apps/android/urban-capture/` in Android Studio. The project
+is configured for compile/target SDK 35 and min SDK 26. The current app
+includes a Camera2 and sensor capability probe, a UCP writer, and
+accelerometer/gyroscope logging.
+
+No Gradle wrapper or Android SDK is bundled. Install compile SDK 35 and
+build-tools separately if not already present. The Android source compiles
+cleanly with Gradle 8.13, but requires a physical-device regression run on the
+Vivo V2109 against the latest source state.
 
 First on-device procedure:
 1. Install the debug build and grant camera permission.
-2. Generate/export `device_profile.json`.
-3. Inspect camera IDs, timestamp source, supported JPEG/YUV sizes, sensor inventory and advertised minimum delays.
-4. Compare advertised sensor delays with measured rates from a short IMU capture.
-5. Do not select the largest advertised image stream until sustained capture, thermal behaviour and storage throughput are measured.
+2. Grant `HIGH_SAMPLING_RATE_SENSORS` permission if capture start fails with
+   `INCOMPLETE Capture start failed`. This is a normal permission: set it in
+   Android Settings → Apps → UrbanCapture → Permissions, or add it to
+   `AndroidManifest.xml` before building.
+3. Generate/export `device_profile.json`.
+4. Inspect camera IDs, timestamp source, supported JPEG/YUV sizes, sensor inventory and advertised minimum delays.
+5. Compare advertised sensor delays with measured rates from a short IMU capture.
+6. Do not select the largest advertised image stream until sustained capture, thermal behaviour and storage throughput are measured.
 
 ## Data storage
 

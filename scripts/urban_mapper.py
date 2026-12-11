@@ -5,6 +5,8 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import os
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -24,6 +26,8 @@ from urban_mapping.ucp import (  # noqa: E402
     inspect_session,
     validate_session,
 )
+from urban_mapping.ucp_archive import import_session_zip  # noqa: E402
+from urban_mapping.session_analysis import analyze_session, render_text_report  # noqa: E402
 
 
 def _print_report(report, as_json: bool) -> None:
@@ -49,7 +53,7 @@ def build_parser() -> argparse.ArgumentParser:
     create.add_argument("--manufacturer", default="Unknown")
     create.add_argument("--model", default="Unknown")
     create.add_argument("--android-api", type=int, default=1)
-    create.add_argument("--app-version", default="0.3.0-dev")
+    create.add_argument("--app-version", default="0.6.0-dev")
 
     add = subparsers.add_parser("append-frame", help="copy an image into a session and index it")
     add.add_argument("session_dir", type=Path)
@@ -75,6 +79,23 @@ def build_parser() -> argparse.ArgumentParser:
     inspect = subparsers.add_parser("inspect-session", help="print a UCP session summary")
     inspect.add_argument("session_dir", type=Path)
     inspect.add_argument("--json", action="store_true", dest="as_json")
+
+    analyse = subparsers.add_parser(
+        "analyze-session", help="analyse capture cadence, sensor streams, JPEG headers and clock compatibility"
+    )
+    analyse.add_argument("session_dir", type=Path)
+    analyse.add_argument("--json", action="store_true", dest="as_json")
+    analyse.add_argument("--output", type=Path, help="write report JSON outside the immutable UCP package")
+    analyse.add_argument("--skip-image-pixels", action="store_true",
+                         help="skip Pillow decoding; retain UCP, JPEG-header and timing diagnostics")
+
+    import_zip = subparsers.add_parser(
+        "import-session-zip", help="safely extract, validate and install an Android-exported UCP ZIP"
+    )
+    import_zip.add_argument("archive", type=Path)
+    import_zip.add_argument("destination", type=Path)
+    import_zip.add_argument("--max-entries", type=int, default=100_000)
+    import_zip.add_argument("--max-uncompressed-gib", type=float, default=50.0)
 
     map_create = subparsers.add_parser("create-map-release", help="create an empty, versioned UrbanMap release")
     map_create.add_argument("release_dir", type=Path)
@@ -144,6 +165,52 @@ def main(argv: list[str] | None = None) -> int:
             print(json.dumps(summary, indent=2, ensure_ascii=False) if args.as_json else
                   "\n".join(f"{key}: {value}" for key, value in summary.items()))
             return 0
+        if args.command == "analyze-session":
+            report = analyze_session(args.session_dir, image_pixel_analysis=not args.skip_image_pixels)
+            rendered = json.dumps(report, indent=2, ensure_ascii=False, allow_nan=False) + "\n"
+            if args.output is not None:
+                output = Path(os.path.abspath(args.output.expanduser()))
+                session_root = args.session_dir.expanduser().resolve(strict=True)
+                # Check both the lexical destination and its resolved target.
+                # A symlink within the UCP may point outside it; replacing that
+                # symlink would still mutate the immutable package directory.
+                for candidate in (output, output.resolve(strict=False)):
+                    try:
+                        candidate.relative_to(session_root)
+                    except ValueError:
+                        continue
+                    raise ValueError("analysis report must be written outside the UCP package; writing inside would invalidate checksums")
+                output.parent.mkdir(parents=True, exist_ok=True)
+                descriptor, temporary_name = tempfile.mkstemp(prefix=f".{output.name}.", suffix=".tmp", dir=output.parent)
+                try:
+                    with os.fdopen(descriptor, "w", encoding="utf-8", newline="\n") as handle:
+                        handle.write(rendered)
+                        handle.flush()
+                        os.fsync(handle.fileno())
+                    os.replace(temporary_name, output)
+                except Exception:
+                    try:
+                        os.unlink(temporary_name)
+                    except OSError:
+                        pass
+                    raise
+                print(f"Analysis report written: {output}")
+                print(f"UCP validation: {'PASS' if report['validation']['valid'] else 'FAIL'}")
+            elif args.as_json:
+                print(rendered, end="")
+            else:
+                print(render_text_report(report))
+            return 0 if report["validation"]["valid"] else 1
+        if args.command == "import-session-zip":
+            if args.max_uncompressed_gib <= 0:
+                raise ValueError("--max-uncompressed-gib must be positive")
+            result = import_session_zip(
+                args.archive, args.destination,
+                max_entries=args.max_entries,
+                max_uncompressed_bytes=int(args.max_uncompressed_gib * 1024**3),
+            )
+            print(json.dumps(result.to_dict(), indent=2, ensure_ascii=False))
+            return 0 if result.validation.valid else 1
         if args.command == "create-map-release":
             manifest = create_map_release(
                 args.release_dir, project_id=args.project_id, version=args.version,

@@ -1,21 +1,48 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://example.invalid/urban-zaragoza/schemas/ucp/sensor-status.schema.json",
-  "title": "UCP sensor availability report",
+  "title": "UCP 0.2.0 sensor availability report",
   "type": "object",
-  "required": ["schema_version", "sensors"],
+  "required": [
+    "schema_version",
+    "sensors"
+  ],
   "properties": {
-    "schema_version": { "const": "0.1.0" },
+    "schema_version": {
+      "const": "0.2.0"
+    },
     "sensors": {
       "type": "object",
-      "required": ["accelerometer", "gyroscope", "gnss"],
+      "required": [
+        "accelerometer",
+        "gyroscope",
+        "gnss"
+      ],
       "properties": {
-        "accelerometer": { "$ref": "#/$defs/sensor" },
-        "gyroscope": { "$ref": "#/$defs/sensor" },
-        "gnss": { "$ref": "#/$defs/sensor" },
-        "magnetometer": { "$ref": "#/$defs/sensor" },
-        "barometer": { "$ref": "#/$defs/sensor" },
-        "camera": { "$ref": "#/$defs/sensor" }
+        "accelerometer": {
+          "$ref": "#/$defs/sensor"
+        },
+        "gyroscope": {
+          "$ref": "#/$defs/sensor"
+        },
+        "gnss": {
+          "$ref": "#/$defs/sensor"
+        },
+        "magnetometer": {
+          "$ref": "#/$defs/sensor"
+        },
+        "barometer": {
+          "$ref": "#/$defs/sensor"
+        },
+        "camera": {
+          "$ref": "#/$defs/sensor"
+        },
+        "accelerometer_uncalibrated": {
+          "$ref": "#/$defs/sensor"
+        },
+        "gyroscope_uncalibrated": {
+          "$ref": "#/$defs/sensor"
+        }
       },
       "additionalProperties": false
     }
@@ -23,15 +50,58 @@
   "$defs": {
     "sensor": {
       "type": "object",
-      "required": ["available", "reason"],
+      "required": [
+        "available",
+        "reason"
+      ],
       "properties": {
-        "available": { "type": "boolean" },
-        "reason": { "type": ["string", "null"] },
-        "name": { "type": ["string", "null"] },
-        "vendor": { "type": ["string", "null"] },
-        "version": { "type": ["integer", "null"] },
-        "min_delay_us": { "type": ["integer", "null"], "minimum": 0 },
-        "measured_rate_hz": { "type": ["number", "null"], "minimum": 0 }
+        "available": {
+          "type": "boolean"
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "vendor": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "version": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "min_delay_us": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "measured_rate_hz": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "timestamp_source": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
       },
       "additionalProperties": false
     }

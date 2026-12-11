@@ -1,0 +1,11 @@
+{
+  "schema_version": "0.2.0",
+  "sensors": {
+    "accelerometer": {"available": false, "reason": "synthetic example", "name": null, "vendor": null, "version": null, "min_delay_us": null, "measured_rate_hz": null, "timestamp_source": null},
+    "accelerometer_uncalibrated": {"available": false, "reason": "synthetic example", "name": null, "vendor": null, "version": null, "min_delay_us": null, "measured_rate_hz": null, "timestamp_source": null},
+    "gyroscope": {"available": false, "reason": "synthetic example", "name": null, "vendor": null, "version": null, "min_delay_us": null, "measured_rate_hz": null, "timestamp_source": null},
+    "gyroscope_uncalibrated": {"available": false, "reason": "synthetic example", "name": null, "vendor": null, "version": null, "min_delay_us": null, "measured_rate_hz": null, "timestamp_source": null},
+    "gnss": {"available": false, "reason": "synthetic example", "name": null, "vendor": null, "version": null, "min_delay_us": null, "measured_rate_hz": null, "timestamp_source": null},
+    "camera": {"available": false, "reason": "synthetic example", "name": null, "vendor": null, "version": null, "min_delay_us": null, "measured_rate_hz": null, "timestamp_source": null}
+  }
+}

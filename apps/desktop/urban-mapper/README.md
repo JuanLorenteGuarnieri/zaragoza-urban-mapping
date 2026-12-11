@@ -11,6 +11,20 @@ There are two current entry points:
 
 See `docs/16-ucp-tooling.md` for command examples and contract details.
 
+The C++ core can be built with the native generator or Ninja:
+
+```bash
+# Native generator (Visual Studio, Make, etc.)
+cmake -S . -B build -DURBAN_BUILD_TESTS=ON -DCMAKE_BUILD_TYPE=Release
+cmake --build build --parallel
+ctest --test-dir build --output-on-failure
+
+# Ninja generator (Windows, Ninja at C:\Android\ninja\ninja.exe)
+cmake -S . -B build -G Ninja -DCMAKE_MAKE_PROGRAM=C:\Android\ninja\ninja.exe -DURBAN_BUILD_TESTS=ON
+<path-to-ninja>\ninja.exe -C build
+ctest --test-dir build --output-on-failure
+```
+
 Example geographic-to-projected transform (x/y is longitude/latitude for
 EPSG:4326; the vertical label is declared identical and z is not converted):
 

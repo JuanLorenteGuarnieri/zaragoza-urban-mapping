@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://example.invalid/urban-zaragoza/schemas/ucp/manifest.schema.json",
-  "title": "Urban Capture Package manifest",
+  "title": "Urban Capture Package manifest 0.2.0",
   "type": "object",
   "required": [
     "schema_version",
@@ -15,10 +15,10 @@
   ],
   "properties": {
     "schema_version": {
-      "const": "0.1.0"
+      "const": "0.2.0"
     },
     "ucp_version": {
-      "const": "0.1.0"
+      "const": "0.2.0"
     },
     "session": {
       "type": "object",
@@ -141,6 +141,15 @@
             "null"
           ],
           "minimum": 0
+        },
+        "camera_clock_policy": {
+          "type": "string"
+        },
+        "imu_clock_domain": {
+          "type": "string"
+        },
+        "gnss_clock_domain": {
+          "type": "string"
         }
       },
       "additionalProperties": false
@@ -218,6 +227,12 @@
           ]
         },
         "imu_calibration": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "device_info": {
           "type": [
             "string",
             "null"

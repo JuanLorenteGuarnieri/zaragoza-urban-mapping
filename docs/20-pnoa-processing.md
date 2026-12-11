@@ -78,11 +78,13 @@ and target EPSG before splitting.
 The PDAL orchestration commands are separate from the real-tile inspector and
 optional chunked decoder in `scripts/process_laz_tile.py`. The latter uses
 `laspy`/`lazrs` and is documented in
-[`docs/24-first-real-pnoa-tile.md`](24-first-real-pnoa-tile.md). Neither path has
-yet produced a decoded point-cloud product from the supplied Zaragoza tile in
-this sandbox because a LAZ decoder is unavailable here.
+[`docs/24-first-real-pnoa-tile.md`](24-first-real-pnoa-tile.md). The tile
+`PNOA_2023_ARA_672-4613_H30_NPC02.laz` has been fully decoded on this
+workstation; products are in
+`data/processed/pnoa/zaragoza_672-4613/decoded_001/`.
 
 These tools do not generate classified building meshes, infer building
 footprints, create phone-ready LOD packages, or perform vertical datum
-conversion. The PDAL command pipeline is tested at planning level, but has not
-been executed against the supplied tile.
+conversion. The PDAL command pipeline is tested at planning level but has not
+been executed against the supplied tile through the PDAL path (the laspy/lazrs
+path was used instead).
