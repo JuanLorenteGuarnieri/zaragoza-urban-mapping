@@ -1,29 +1,24 @@
 # Zaragoza Urban Mapping
 
-**Offline-first urban capture and reconstruction — development release 0.7.0**
+**Offline-first urban capture and reconstruction — development release 0.8.0**
 
 This repository is an engineering project for progressively building a metric,
 3D, game-oriented model of Zaragoza from pedestrian mobile captures, anchored
 to official geospatial references such as PNOA-LiDAR where available.
 
-> **Current state (0.7.0-dev):** The Android source contains a manual Camera2
-still-capture workflow, raw calibrated/uncalibrated IMU recording, optional
-GPS-provider logging, UCP 0.2.0 writing, interruption recovery and ZIP export.
-The APK compiles cleanly with Gradle 8.13 + Android SDK 35 and has been built
-as `app-debug.apk`. The supplied Vivo V2109 profile reports rear-camera
-timestamp source `unknown`, so direct camera/IMU/GNSS temporal fusion remains
-blocked. Permissions on the device now grant `HIGH_SAMPLING_RATE_SENSORS`
-normally; if recording fails with that permission missing, request it in the
-app manifest or via system settings. The workstation can safely import,
-validate and diagnose exported UCP sessions, including JPEG header dimensions,
-frame/sample cadence, GNSS accuracy and clock-domain comparability. The
-analyser deliberately does not infer a clock mapping for UNKNOWN camera
-timestamps. Optional Pillow-based image diagnostics report relative sharpness,
-luminance and duplicate candidates without deleting frames. Windows symlink
-permission errors (WinError 1314) are resolved when running with sufficient
-privilege. VIO/SLAM, calibration, automatic keyframes, georeferencing,
-photogrammetry, fusion and mobile map activation remain future work or external
-validation gates.
+> **Current state (0.8.0-dev):** UrbanCapture now requests explicit IMU sampling
+> periods (at most a 200 Hz target), declares `HIGH_SAMPLING_RATE_SENSORS`,
+> records measured sensor cadence, and attempts a low-resolution 10 FPS Camera2
+> YUV tracking-image stream alongside manual full-resolution JPEG keyframes.
+> Tracking is a raw image stream only: it is not optical flow, automatic
+> keyframe selection or VIO. Export is blocked while capture is active and
+> verifies the complete SHA-256 inventory before ZIP creation. The workstation
+> diagnoses tracking frames, calibration and session quality, calibrates camera
+> intrinsics from checkerboard images, and prepares UCP keyframes for COLMAP.
+> The supplied Vivo V2109 rear Camera2 timestamp source is `unknown`; image-only
+> SfM is permitted, but camera/IMU temporal fusion remains blocked. The Android
+> source has not been rebuilt into an APK in this environment because no Android
+> SDK is configured; a new device regression is required after installing v0.8.0.
 
 ## System goals
 
@@ -41,7 +36,7 @@ validation gates.
 ```bash
 # Create a local test/import session.
 python scripts/urban_mapper.py create-session data/raw/walk_001 \
-  --manufacturer vivo --model "Vivo Y33s"
+  --manufacturer vivo --model "Vivo V2109"
 
 # Add an image with its actual capture metadata (the timestamp below is only a placeholder).
 python scripts/urban_mapper.py append-frame data/raw/walk_001 ./frame_0001.jpg \
@@ -96,11 +91,25 @@ A real user-supplied PNOA LAZ tile has been fully audited and decoded:
 - 3 VLRs, including OGC Coordinate System WKT record 2112
 - Classification distribution (decoded): Ground ~38.95%, Building ~12.50%,
   High vegetation ~12.35%, Overlap ~29.64%, Unclassified ~1.33%
-- Decoded products in `data/processed/pnoa/zaragoza_672-4613/decoded_001/`:
-  `preview_sample.ply`, `density.tif`, `ground_min_raw.tif`,
-  `classification_counts.csv`, `return_counts.csv`
+- Delivered products in `data/processed/pnoa/zaragoza_672-4613/decoded_001/`:
+  `density.tif`, `ground_min_raw.tif`, `classification_counts.csv`,
+  `return_counts.csv`, `decoded_analysis.json`, `artifact_audit.json` and
+  `checksums.sha256`
 
-The tile was decoded successfully with laspy/lazrs on this workstation:
+The source point stream was decoded successfully with laspy/lazrs. The original
+decode report records a 245,535-point RGB `preview_sample.ply`, but that PLY is
+missing from the latest uploaded repository ZIP. The audit verifies the TIFF
+hashes and confirms both CSVs are byte-equivalent after restoring their
+original CRLF line endings; it leaves the missing PLY as an explicit warning.
+The original LAZ is not included here, so the preview must be regenerated from
+the LAZ rather than fabricated. Re-run the artifact audit with:
+
+```bash
+python scripts/audit_pnoa_artifacts.py \
+  data/processed/pnoa/zaragoza_672-4613/decoded_001 --json
+```
+
+The original tile was decoded with laspy/lazrs on the workstation:
 
 ```bash
 python scripts/process_laz_tile.py decode \
@@ -130,13 +139,13 @@ python -m pip install --upgrade pip
 python -m pip install -r requirements-dev.txt -r requirements-lidar.txt
 
 # Copy the original LAZ into data\third_party\pnoa first.
-$actual = (Get-FileHash .\data\third_party\pnoa\PNOA_2023_ARA_673-4613_H30_NPC02.laz -Algorithm SHA256).Hash.ToLower()
-$expected = "773cf3a6f6781f7c08801e57eb1046c19a816f74f1ab44ef3689b095036b077b"
+$actual = (Get-FileHash .\data\third_party\pnoa\PNOA_2023_ARA_672-4613_H30_NPC02.laz -Algorithm SHA256).Hash.ToLower()
+$expected = "2cddbae98997307899ad4a148484e7a924d2c4dc9a24de4aca8782dc28a2c68c"
 if ($actual -ne $expected) { throw "LAZ SHA-256 does not match the audited source file" }
 
 python scripts\process_laz_tile.py decode `
-  data\third_party\pnoa\PNOA_2023_ARA_673-4613_H30_NPC02.laz `
-  data\processed\pnoa\zaragoza_673-4613\decoded_001 `
+  data\third_party\pnoa\PNOA_2023_ARA_672-4613_H30_NPC02.laz `
+  data\processed\pnoa\zaragoza_672-4613\decoded_001 `
   --chunk-size 500000 --preview-points 250000 `
   --density-resolution 10 --ground-resolution 0.5
 ```
@@ -210,6 +219,44 @@ a GLB from an existing mesh. It does not perform retopology or texture baking;
 see [`docs/21-colmap-workflow.md`](docs/21-colmap-workflow.md) and
 [`docs/22-game-asset-preparation.md`](docs/22-game-asset-preparation.md).
 
+### v0.8.0: camera calibration and UCP → COLMAP
+
+Import and diagnose an Android UCP archive, then prepare a sparse SfM workspace
+from manual high-resolution keyframes. The UCP remains immutable:
+
+```powershell
+python scripts\urban_mapper.py import-session-zip `
+  .\data\incoming\walk.zip .\data\raw\walk_001
+python scripts\urban_mapper.py analyze-session `
+  .\data\raw\walk_001 --output .\data\processed\walk_001_analysis.json
+python scripts\urban_mapper.py colmap-from-session `
+  .\data\raw\walk_001 .\data\processed\walk_001\colmap --dry-run
+```
+
+For measured intrinsics, capture checkerboard images using exactly the same
+rear camera, resolution, crop/zoom and focus configuration as the mapping
+photos; then run `scripts/calibrate_camera.py`. Install the optional
+`requirements-calibration.txt`. The result is a separate calibration JSON and
+must match both the image resolution and Camera2 camera ID in the UCP. Do not
+use the Vivo device-profile focal/sensor values as a measured calibration.
+
+```powershell
+python scripts\calibrate_camera.py `
+  .\calibration_inputs\vivo_back_4080x3060 `
+  .\calibration_output\vivo_back_4080x3060.json `
+  --camera-id 0 --columns 9 --rows 6 --square-size-mm 25 --minimum-views 10
+python scripts\urban_mapper.py colmap-from-session `
+  .\data\raw\walk_001 .\data\processed\walk_001\colmap `
+  --calibration .\calibration_output\vivo_back_4080x3060.json --dry-run
+```
+
+Review `colmap_bridge_report.json` and `colmap_plan.json` before running without
+`--dry-run`. Install the COLMAP executable separately. Sparse SfM produces
+relative geometry with arbitrary scale; it is not georeferenced, and the Vivo
+rear-camera `UNKNOWN` timestamp source still prevents direct camera/IMU fusion.
+Dense PatchMatch additionally requires a CUDA-enabled COLMAP build. Read
+[`docs/27-v0-8-capture-reliability-and-colmap.md`](docs/27-v0-8-capture-reliability-and-colmap.md).
+
 ### Versioned map release packaging
 
 The Python CLI can create a release, add prepared tile assets, finalize a
@@ -250,21 +297,25 @@ The Android-side installer and rollback UI remain pending device integration.
 Open `apps/android/urban-capture/` in Android Studio. The app performs a
 foreground-only offline capture session:
 
-- Camera2 rear-camera preview and manual full-resolution JPEG keyframes, with
-  fallback to smaller advertised JPEG stream sizes if the preview/still
-  combination cannot be configured.
+- Camera2 rear-camera preview and manual full-resolution JPEG keyframes.
+- Best-effort simultaneous 640×480-class YUV tracking output near 10 FPS,
+  stored separately as compressed JPEGs. If the HAL rejects the three-output
+  combination, manual JPEG keyframes remain available and the fallback reason
+  is recorded in `tracking/tracking_status.json`.
 - Calibrated and uncalibrated accelerometer/gyroscope samples with native
-  `SensorEvent.timestamp`, axes, units, accuracy and available bias estimates.
+  `SensorEvent.timestamp`, explicit requested sampling period, observed rate,
+  interval/gap statistics, axes, units, accuracy and available bias estimates.
 - Optional GPS-provider fixes with both elapsed-realtime and UTC timestamps,
   reported uncertainty, accuracy, mock flag and an explicit altitude datum.
 - UCP 0.2.0 session writing, SHA-256 integrity inventory, incomplete-session
-  recovery at app startup and Android Storage Access Framework ZIP export.
+  recovery, export locking and complete pre-export package verification.
 
-This is deliberately a manual still-image capture app, not a VIO/SLAM recorder.
-The Vivo V2109 profile supplied for this project reports Camera2 timestamp
-source `unknown`; frame exposure timestamps therefore cannot yet be compared
-directly with IMU/GNSS elapsed-realtime timestamps. No timestamp alignment is
-inferred from image callback arrival time.
+The tracking stream contains images only; it is not a feature tracker, optical
+flow engine, automatic keyframe selector or VIO/SLAM implementation. The Vivo
+V2109 profile supplied for this project reports Camera2 timestamp source
+`unknown`; frame exposure timestamps therefore cannot yet be compared directly
+with IMU/GNSS elapsed-realtime timestamps. No timestamp alignment is inferred
+from image callback arrival time.
 
 The Android module uses compile SDK 35, min SDK 26 and Java/Kotlin 17. Build
 from PowerShell with Gradle 8.13 and Android SDK 35 (no Android Studio
@@ -285,9 +336,9 @@ adb install -r .\app\build\outputs\apk\debug\app-debug.apk
 ```
 
 The supplied Vivo V2109 device profile reports Camera2 timestamp source
-`unknown`. If starting a capture session fails with
-`HIGH_SAMPLING_RATE_SENSORS` permission missing, grant that normal permission
-through system settings or add it to the app manifest.
+`unknown`. Version 0.8.0 declares `HIGH_SAMPLING_RATE_SENSORS` and no longer
+requests `SENSOR_DELAY_FASTEST`/0 µs. See the app README and device procedure if
+the old error persists after rebuilding and reinstalling the APK.
 
 Android device testing remains unverified outside the user's own device. The
 Android SDK is not bundled; install compile SDK 35 and build-tools separately

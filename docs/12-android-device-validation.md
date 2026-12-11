@@ -27,14 +27,20 @@ than proof of sustained performance or calibration quality.
   latency, preview/JPEG stream coexistence, sensor-rate delivery and throttling
   have not been measured here.
 
-### Permission: HIGH_SAMPLING_RATE_SENSORS
+### v0.8.0 IMU sampling correction
 
-On some devices (including the Vivo V2109), starting a capture session may fail
-with `INCOMPLETE Capture start failed: To use the sampling rate of 0
-microseconds, app needs to declare the normal permission
-HIGH_SAMPLING_RATE_SENSORS.` Grant this permission via Android Settings → Apps
-→ UrbanCapture → Permissions, or declare it in `AndroidManifest.xml` and
-rebuild before retesting.
+The failure above was caused by the previous source using
+`SensorManager.SENSOR_DELAY_FASTEST`, which requests a sampling period of 0 µs.
+Version 0.8.0 declares `android.permission.HIGH_SAMPLING_RATE_SENSORS` in the
+manifest and uses an explicit period no faster than 5,000 µs. This avoids an
+unbounded fast-rate request. The permission is normal/install-time and should
+not be granted through a dangerous runtime permission dialog.
+
+The Vivo profile advertises `min_delay_us=5000` for accelerometer and gyro, so
+the app requests 200 Hz nominally. The actual delivered rate is measured in the
+session. If the exact old error persists, confirm the installed APK is v0.8.0,
+rebuild/reinstall, inspect the merged manifest and search for any remaining
+`SENSOR_DELAY_FASTEST` registrations.
 
 ## Camera capability test
 

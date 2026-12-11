@@ -360,11 +360,24 @@ def analyze_session(session_root: Path, *, image_pixel_analysis: bool = True) ->
         for frame in frames if isinstance(frame.get("image_callback_elapsed_realtime_ns"), int)
     ]
     dimension_counts = Counter(f"{frame.get('width')}x{frame.get('height')}" for frame in frames)
+    tracking_frames = [frame for frame in frames if frame.get("kind") == "tracking"]
+    keyframe_frames = [frame for frame in frames if frame.get("kind") in {"keyframe", "tracking_and_keyframe"}]
+    tracking_timestamps = [int(frame[frame_time_field]) for frame in tracking_frames]
+    keyframe_timestamps = [int(frame[frame_time_field]) for frame in keyframe_frames]
     jpeg_count = 0
     jpeg_mismatches: list[dict[str, Any]] = []
     jpeg_unreadable: list[str] = []
     frame_bytes_total = 0
     image_metrics: list[dict[str, Any]] = []
+    # High-rate tracking streams can contain thousands of nearly adjacent frames.
+    # Header-check every frame, but decode at most 100 tracking images for quality
+    # heuristics. Manual keyframes are always included in pixel analysis.
+    tracking_stride = max(1, math.ceil(len(tracking_frames) / 100))
+    tracking_sample_paths = {
+        frame.get("relative_path") for index, frame in enumerate(tracking_frames)
+        if index % tracking_stride == 0
+    }
+    tracking_pixels_skipped = 0
     for frame in frames:
         relative = frame.get("relative_path")
         image_path = _safe_package_file(root, relative)
@@ -383,9 +396,13 @@ def analyze_session(session_root: Path, *, image_pixel_analysis: bool = True) ->
                 "indexed_width": expected[0], "indexed_height": expected[1],
                 "jpeg_width": actual[0], "jpeg_height": actual[1],
             })
-        metrics = (_image_pixel_metrics(image_path) if image_pixel_analysis else {
-            "status": "disabled_by_option", "reason": "Pixel decoding disabled by the caller."
-        })
+        if not image_pixel_analysis:
+            metrics = {"status": "disabled_by_option", "reason": "Pixel decoding disabled by the caller."}
+        elif frame.get("kind") == "tracking" and relative not in tracking_sample_paths:
+            tracking_pixels_skipped += 1
+            metrics = {"status": "not_sampled", "reason": "Tracking pixel analysis is deterministically sampled; JPEG headers are still checked."}
+        else:
+            metrics = _image_pixel_metrics(image_path)
         metrics.update({
             "frame_id": frame.get("frame_id"),
             "relative_path": relative,
@@ -458,6 +475,40 @@ def analyze_session(session_root: Path, *, image_pixel_analysis: bool = True) ->
             "severity": "warning", "code": "mixed_frame_dimensions",
             "message": "The session contains multiple indexed image resolutions; inspect whether Camera2 changed output mode during capture.",
         })
+    tracking_status: dict[str, Any] = {"status": "not_declared"}
+    tracking_status_path = root / "tracking" / "tracking_status.json"
+    if tracking_status_path.is_file():
+        try:
+            tracking_status = _load_json(tracking_status_path)
+        except (OSError, ValueError, TypeError, json.JSONDecodeError) as exc:
+            tracking_status = {"status": "unreadable", "error": f"{type(exc).__name__}: {exc}"}
+            recommendations.append({
+                "severity": "warning", "code": "tracking_status_unreadable",
+                "message": "tracking/tracking_status.json exists but could not be parsed.",
+            })
+    tracking_rate = _timestamp_summary(tracking_timestamps)
+    if tracking_frames and not tracking_rate.get("strictly_increasing", True):
+        recommendations.append({
+            "severity": "warning", "code": "tracking_timestamps_non_monotonic",
+            "message": "Tracking-frame exposure timestamps are not strictly increasing.",
+        })
+    if tracking_status.get("configured") is True and not tracking_frames:
+        recommendations.append({
+            "severity": "warning", "code": "tracking_configured_without_frames",
+            "message": "Camera2 tracking output was configured but no tracking JPEGs were committed.",
+        })
+    tracking_dropped = tracking_status.get("dropped_frame_count")
+    tracking_recorded = len(tracking_frames)
+    tracking_drop_fraction = (
+        float(tracking_dropped) / (tracking_recorded + float(tracking_dropped))
+        if isinstance(tracking_dropped, (int, float)) and tracking_dropped >= 0 and tracking_recorded + tracking_dropped > 0
+        else None
+    )
+    if tracking_drop_fraction is not None and tracking_drop_fraction > 0.1:
+        recommendations.append({
+            "severity": "warning", "code": "tracking_drop_fraction_high",
+            "message": f"The provisional tracking stream reports {tracking_drop_fraction:.1%} dropped frames; inspect storage and camera callback back-pressure.",
+        })
     report["frames"] = {
         "count": len(frames),
         "kind_counts": dict(Counter(str(frame.get("kind", "unknown")) for frame in frames)),
@@ -467,6 +518,25 @@ def analyze_session(session_root: Path, *, image_pixel_analysis: bool = True) ->
         "camera_clock_domains": frame_clock_domains,
         "camera_timestamp_sources": camera_sources,
         "camera_timestamp_series": _timestamp_summary(camera_times),
+        "tracking_stream": {
+            "status": tracking_status.get("status"),
+            "configured": tracking_status.get("configured"),
+            "requested_fps": tracking_status.get("requested_fps"),
+            "dimensions": {"width": tracking_status.get("width"), "height": tracking_status.get("height")},
+            "frame_count_indexed": tracking_recorded,
+            "recorded_frame_count_reported": tracking_status.get("recorded_frame_count"),
+            "dropped_frame_count_reported": tracking_dropped,
+            "throttled_frame_count_reported": tracking_status.get("throttled_frame_count"),
+            "estimated_rate_hz_from_timestamps": tracking_rate.get("estimated_rate_hz"),
+            "timestamp_series": tracking_rate,
+            "drop_fraction_reported": tracking_drop_fraction,
+            "pixel_quality_tracking_sample_stride": tracking_stride,
+            "pixel_quality_tracking_frames_skipped": tracking_pixels_skipped,
+        },
+        "keyframe_stream": {
+            "frame_count": len(keyframe_frames),
+            "timestamp_series": _timestamp_summary(keyframe_timestamps),
+        },
         "image_callback_elapsed_realtime_series": callback_series,
         "capture_result_missing_count": sum(not frame.get("capture_result_available", True) for frame in frames),
         "jpeg_header_inspection": {
@@ -523,6 +593,65 @@ def analyze_session(session_root: Path, *, image_pixel_analysis: bool = True) ->
         columns, rows, by_type = [], [], Counter()
     required_accel = bool({"accelerometer", "accelerometer_uncalibrated"} & imu_types)
     required_gyro = bool({"gyroscope", "gyroscope_uncalibrated"} & imu_types)
+    # Android registration metadata separates the requested sensor interval
+    # from the actual event cadence measured on the device. It is not inferred
+    # from Sensor.minDelay because the framework treats that value as a hint.
+    registration: dict[str, Any] = {}
+    sensor_status_path = root / "sensors" / "sensor_status.json"
+    if sensor_status_path.is_file():
+        try:
+            status_payload = _load_json(sensor_status_path)
+            status_sensors = status_payload.get("sensors", {})
+            if isinstance(status_sensors, dict):
+                for sensor_name in (
+                    "accelerometer", "accelerometer_uncalibrated",
+                    "gyroscope", "gyroscope_uncalibrated",
+                ):
+                    raw = status_sensors.get(sensor_name)
+                    if not isinstance(raw, dict):
+                        continue
+                    requested_period = raw.get("requested_sampling_period_us")
+                    requested_rate = (
+                        1_000_000.0 / float(requested_period)
+                        if isinstance(requested_period, (int, float)) and requested_period > 0 else None
+                    )
+                    measured_rate = raw.get("measured_rate_hz")
+                    if not isinstance(measured_rate, (int, float)) or not math.isfinite(float(measured_rate)):
+                        measured_rate = None
+                    registration[sensor_name] = {
+                        "available": raw.get("available"),
+                        "reason": raw.get("reason"),
+                        "sensor_name": raw.get("name"),
+                        "vendor": raw.get("vendor"),
+                        "hardware_min_delay_us": raw.get("min_delay_us"),
+                        "requested_sampling_period_us": requested_period,
+                        "requested_rate_hz_from_period": requested_rate,
+                        "measured_rate_hz_reported_by_device": measured_rate,
+                        "sample_count_reported_by_device": raw.get("sample_count"),
+                        "mean_interval_ns_reported_by_device": raw.get("mean_interval_ns"),
+                        "large_gap_count_reported_by_device": raw.get("large_gap_count"),
+                        "out_of_order_count_reported_by_device": raw.get("out_of_order_count"),
+                        "timestamp_source": raw.get("timestamp_source"),
+                    }
+                    if requested_rate and measured_rate is not None and measured_rate < 0.8 * requested_rate:
+                        recommendations.append({
+                            "severity": "warning", "code": f"{sensor_name}_rate_below_requested_heuristic",
+                            "message": (
+                                f"The device reports {measured_rate:.1f} Hz for {sensor_name}, "
+                                f"below 80% of the {requested_rate:.1f} Hz requested rate. "
+                                "This is a diagnostic heuristic; inspect cadence, throttling and screen/power state."
+                            ),
+                        })
+                    if raw.get("out_of_order_count", 0) not in (None, 0):
+                        recommendations.append({
+                            "severity": "warning", "code": f"{sensor_name}_out_of_order_samples",
+                            "message": f"Android reported {raw.get('out_of_order_count')} out-of-order {sensor_name} timestamp(s).",
+                        })
+        except (OSError, ValueError, TypeError, json.JSONDecodeError) as exc:
+            recommendations.append({
+                "severity": "warning", "code": "sensor_status_unreadable",
+                "message": f"Could not parse sensors/sensor_status.json: {type(exc).__name__}: {exc}",
+            })
     report["imu"] = {
         "record_count": len(rows),
         "invalid_timestamp_rows": imu_invalid_rows,
@@ -530,6 +659,7 @@ def analyze_session(session_root: Path, *, image_pixel_analysis: bool = True) ->
         "sample_counts_by_type": dict(by_type),
         "clock_domains": sorted(imu_clock_domains),
         "streams": imu_streams,
+        "device_registration": registration,
         "combined_elapsed_realtime_span": {
             "start_ns": min(imu_timestamps) if imu_timestamps else None,
             "end_ns": max(imu_timestamps) if imu_timestamps else None,
@@ -776,6 +906,7 @@ def render_text_report(report: dict[str, Any]) -> str:
         f"decoded={frames.get('image_quality', {}).get('decoded_count', 0)} | "
         f"median Laplacian variance={frames.get('image_quality', {}).get('metrics', {}).get('laplacian_variance_median')}",
         f"IMU: {imu['record_count']} samples | types={imu['sample_counts_by_type']}",
+        f"IMU device registration: {imu.get('device_registration', {})}",
         f"GNSS: {gnss.get('record_count', 0)} fixes | horizontal accuracy median="
         f"{gnss.get('horizontal_accuracy_m', {}).get('median')}",
         f"Camera/IMU time alignment: {alignment.get('status')}",

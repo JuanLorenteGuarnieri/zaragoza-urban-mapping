@@ -1,0 +1,66 @@
+{
+  "schema_version": "1.0.0",
+  "camera_id": "0",
+  "image_width": 1280,
+  "image_height": 720,
+  "camera_model": "OPENCV",
+  "intrinsics": {
+    "fx_px": 1120.0,
+    "fy_px": 1118.0,
+    "cx_px": 639.5,
+    "cy_px": 359.5,
+    "k1": -0.08,
+    "k2": 0.02,
+    "p1": 0.0002,
+    "p2": -0.0001
+  },
+  "calibration_method": "Illustrative schema example only; not a measured Vivo calibration",
+  "calibration_target": "checkerboard inner corners 9x6; square=25 mm",
+  "rms_reprojection_error_px": 0.42,
+  "calibration_image_count": 14,
+  "calibration_images": [
+    "calibration_01.jpg",
+    "calibration_02.jpg",
+    "calibration_03.jpg",
+    "calibration_04.jpg",
+    "calibration_05.jpg",
+    "calibration_06.jpg",
+    "calibration_07.jpg",
+    "calibration_08.jpg",
+    "calibration_09.jpg",
+    "calibration_10.jpg",
+    "calibration_11.jpg",
+    "calibration_12.jpg",
+    "calibration_13.jpg",
+    "calibration_14.jpg"
+  ],
+  "rejected_images": [
+    {
+      "path": "calibration_blurry.jpg",
+      "reason": "checkerboard corners not stable"
+    }
+  ],
+  "per_view_reprojection_error_px": [
+    0.3,
+    0.4,
+    0.5,
+    0.4,
+    0.42,
+    0.35,
+    0.32,
+    0.39,
+    0.5,
+    0.41,
+    0.44,
+    0.46,
+    0.37,
+    0.41
+  ],
+  "max_per_view_reprojection_error_px": 0.5,
+  "calibrated_utc": "2026-12-11T00:00:00Z",
+  "focus_mode": "continuous-picture; illustrative only",
+  "notes": "Illustrative schema example only. Replace with the measured output of calibrate_camera.py.",
+  "warnings": [
+    "Illustrative values: not a real calibration"
+  ]
+}

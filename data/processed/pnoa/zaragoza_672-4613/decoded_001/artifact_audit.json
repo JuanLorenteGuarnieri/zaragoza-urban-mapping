@@ -1,0 +1,77 @@
+{
+  "audit_schema_version": "1.0.0",
+  "directory": "decoded_001",
+  "source_processing_report": "decoded_analysis.json",
+  "source_asset": "PNOA_2023_ARA_672-4613_H30_NPC02.laz",
+  "source_sha256": "2cddbae98997307899ad4a148484e7a924d2c4dc9a24de4aca8782dc28a2c68c",
+  "decoded_point_count_claimed": 9084799,
+  "declared_products": [
+    {
+      "path": "classification_counts.csv",
+      "expected_size_bytes": 553,
+      "expected_sha256": "f26fca4c03e781e37a344feba62655aa19f550394ae7c283cb97233ccabc6906",
+      "exists": true,
+      "actual_size_bytes": 544,
+      "actual_sha256": "fc6c705fa7347c9cffd6f5cacb5634036fa0c9c04455e382f82b1cd256b34be9",
+      "size_matches": false,
+      "sha256_matches": false,
+      "status": "verified_line_ending_normalization",
+      "matching_source_line_ending": "CRLF",
+      "content_sha256_matches_after_line_ending_normalization": true
+    },
+    {
+      "path": "density.tif",
+      "expected_size_bytes": 23834,
+      "expected_sha256": "59b187c8a72f16191f32f2c0e180ceb8daa48a569a736cf6138fa3424634a9fe",
+      "exists": true,
+      "actual_size_bytes": 23834,
+      "actual_sha256": "59b187c8a72f16191f32f2c0e180ceb8daa48a569a736cf6138fa3424634a9fe",
+      "size_matches": true,
+      "sha256_matches": true,
+      "status": "verified"
+    },
+    {
+      "path": "ground_min_raw.tif",
+      "expected_size_bytes": 7210783,
+      "expected_sha256": "7d6c8beef5cbeb70e37457e957548cd0881bd08f06435aa1b3aef72863f24879",
+      "exists": true,
+      "actual_size_bytes": 7210783,
+      "actual_sha256": "7d6c8beef5cbeb70e37457e957548cd0881bd08f06435aa1b3aef72863f24879",
+      "size_matches": true,
+      "sha256_matches": true,
+      "status": "verified"
+    },
+    {
+      "path": "preview_sample.ply",
+      "expected_size_bytes": 6629628,
+      "expected_sha256": "d659fad6f46d201668a4aaf40504ae9019b45eb92b81fa4e7c4636441f4555f6",
+      "exists": false,
+      "status": "missing_from_delivered_project"
+    },
+    {
+      "path": "return_counts.csv",
+      "expected_size_bytes": 238,
+      "expected_sha256": "4a2db988b08aeba313aa265cefab2df80cf3e767b86928eae06866144cc184c7",
+      "exists": true,
+      "actual_size_bytes": 230,
+      "actual_sha256": "cc0519bd63dd55ce121b613427889210226083b7304777916629b5874ca856d7",
+      "size_matches": false,
+      "sha256_matches": false,
+      "status": "verified_line_ending_normalization",
+      "matching_source_line_ending": "CRLF",
+      "content_sha256_matches_after_line_ending_normalization": true
+    }
+  ],
+  "missing_artifacts": [
+    "preview_sample.ply"
+  ],
+  "changed_artifacts": [],
+  "unexpected_files_or_symlinks": [],
+  "status": "integrity_warnings",
+  "notes": [
+    "decoded_analysis.json is retained unchanged as the original processing report.",
+    "CSV files are additionally checked for byte-for-byte equivalence after LF/CRLF/CR newline conversion; the source report is not rewritten.",
+    "This audit checks delivery artifacts only; it does not re-decode the source LAZ or re-run rasterization.",
+    "A missing preview is not regenerated unless the original LAZ and decoder pipeline are available."
+  ]
+}

@@ -28,6 +28,7 @@ from urban_mapping.ucp import (  # noqa: E402
 )
 from urban_mapping.ucp_archive import import_session_zip  # noqa: E402
 from urban_mapping.session_analysis import analyze_session, render_text_report  # noqa: E402
+from urban_mapping.ucp_colmap import prepare_ucp_for_colmap, execute_prepared_colmap  # noqa: E402
 
 
 def _print_report(report, as_json: bool) -> None:
@@ -53,7 +54,7 @@ def build_parser() -> argparse.ArgumentParser:
     create.add_argument("--manufacturer", default="Unknown")
     create.add_argument("--model", default="Unknown")
     create.add_argument("--android-api", type=int, default=1)
-    create.add_argument("--app-version", default="0.6.0-dev")
+    create.add_argument("--app-version", default="0.8.0")
 
     add = subparsers.add_parser("append-frame", help="copy an image into a session and index it")
     add.add_argument("session_dir", type=Path)
@@ -122,6 +123,22 @@ def build_parser() -> argparse.ArgumentParser:
     map_validate = subparsers.add_parser("validate-map-release", help="verify release manifest, tile assets and checksums")
     map_validate.add_argument("release_dir", type=Path)
     map_validate.add_argument("--json", action="store_true", dest="as_json")
+
+    colmap = subparsers.add_parser(
+        "colmap-from-session", help="prepare and optionally execute sparse COLMAP reconstruction from a UCP session"
+    )
+    colmap.add_argument("session_dir", type=Path)
+    colmap.add_argument("workspace", type=Path)
+    colmap.add_argument("--allow-incomplete", action="store_true", help="allow a checksum-valid recovered incomplete session")
+    colmap.add_argument("--include-tracking", action="store_true", help="include tracking frames as SfM images (normally keyframes only)")
+    colmap.add_argument("--camera-model", choices=("SIMPLE_RADIAL", "PINHOLE", "OPENCV"), default="SIMPLE_RADIAL")
+    colmap.add_argument("--calibration", type=Path, help="measured camera-intrinsics JSON; otherwise use device-profile seed or COLMAP estimation")
+    colmap.add_argument("--matching", choices=("sequential", "exhaustive"), default="sequential")
+    colmap.add_argument("--min-frames", type=int, default=3)
+    colmap.add_argument("--dense", action="store_true", help="also plan/run GPU PatchMatch stereo (requires COLMAP CUDA build)")
+    colmap.add_argument("--no-gpu", action="store_true", help="disable GPU SIFT; dense mode is not available")
+    colmap.add_argument("--dry-run", action="store_true", help="prepare images and show the command plan without executing COLMAP")
+    colmap.add_argument("--executable", default="colmap", help="COLMAP executable name or path")
 
     las_inspect = subparsers.add_parser("inspect-las", help="inspect a LAS/LAZ public header and VLRs")
     las_inspect.add_argument("source", type=Path)
@@ -231,6 +248,32 @@ def main(argv: list[str] | None = None) -> int:
             report = finalize_map_release(args.release_dir)
             print(json.dumps(report, indent=2, ensure_ascii=False))
             return 0 if report["valid"] else 1
+        if args.command == "colmap-from-session":
+            if args.min_frames < 3:
+                raise ValueError("--min-frames must be at least 3")
+            prepared = prepare_ucp_for_colmap(
+                args.session_dir,
+                args.workspace,
+                allow_incomplete=args.allow_incomplete,
+                include_tracking=args.include_tracking,
+                camera_model=args.camera_model,
+                calibration_file=args.calibration,
+                matching=args.matching,
+                use_gpu=not args.no_gpu,
+                dense=args.dense,
+                min_frames=args.min_frames,
+            )
+            executed = execute_prepared_colmap(
+                args.workspace,
+                executable=args.executable,
+                dry_run=args.dry_run,
+            )
+            print(json.dumps(executed, indent=2, ensure_ascii=False))
+            if args.dry_run:
+                print("COLMAP was not executed. Review colmap_plan.json, then rerun without --dry-run.")
+                return 0
+            execution_status = executed.get("execution", {}).get("status")
+            return 0 if execution_status == "commands_completed" else 1
         if args.command == "inspect-las":
             report = inspect_las_header(args.source, include_vlr_text=args.include_vlr_text)
             print(json.dumps(report, indent=2, ensure_ascii=False))
@@ -244,7 +287,7 @@ def main(argv: list[str] | None = None) -> int:
                   "\n".join(f"{issue['severity'].upper()} {issue['code']}: {issue['message']}"
                             for issue in report['issues']))
             return 0 if report["valid"] else 1
-    except (OSError, ValueError, KeyError, TypeError) as exc:
+    except (OSError, RuntimeError, ValueError, KeyError, TypeError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
     parser.error("unknown command")

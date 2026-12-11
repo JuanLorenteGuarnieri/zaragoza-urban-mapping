@@ -50,6 +50,7 @@ class UcpSessionRecovery(context: Context) {
                     // Atomic writes use .<target>.<UUID>.tmp names. These files
                     // were never published and must not enter the recovered UCP.
                     removeAbandonedAtomicTemps(directory)
+                    sortRecoveredFrameIndex(directory)
                     refreshStreamCounts(directory, manifest)
                     val existingNotes = session.optString("notes", "").trim()
                     session.put("status", "incomplete")
@@ -84,6 +85,28 @@ class UcpSessionRecovery(context: Context) {
         return results.sortedByDescending { it.modifiedAtMs }
     }
 
+    /** Camera2 JPEG and YUV callbacks may be committed in different orders; normalize at recovery. */
+    private fun sortRecoveredFrameIndex(root: File) {
+        val indexFile = File(root, "metadata/frame_index.json")
+        if (!indexFile.isFile || Files.isSymbolicLink(indexFile.toPath())) return
+        val index = JSONObject(indexFile.readText(Charsets.UTF_8))
+        val frames = index.optJSONArray("frames") ?: return
+        val ordered = (0 until frames.length()).map { frames.getJSONObject(it) }
+            .sortedBy { it.optLong("camera_timestamp_ns", Long.MIN_VALUE) }
+        var previous = Long.MIN_VALUE
+        ordered.forEach { frame ->
+            val timestamp = frame.optLong("camera_timestamp_ns", Long.MIN_VALUE)
+            require(timestamp > previous && timestamp > 0L) {
+                "Recovered frame index has a missing, duplicated or invalid Camera2 timestamp: $timestamp"
+            }
+            previous = timestamp
+        }
+        val normalized = org.json.JSONArray()
+        ordered.forEach { normalized.put(it) }
+        index.put("frames", normalized)
+        writeJsonAtomic(indexFile, index)
+    }
+
     private fun refreshStreamCounts(root: File, manifest: JSONObject) {
         val streams = manifest.optJSONObject("streams") ?: JSONObject().also { manifest.put("streams", it) }
         val version = manifest.optString("ucp_version", manifest.optString("schema_version", "0.1.0"))
@@ -97,6 +120,28 @@ class UcpSessionRecovery(context: Context) {
             if (frameCount > 0) "metadata/frame_index.json" else null,
             if (isV02) "json-frame-index-v0.2.0" else "json-frame-index-v0.1.0"
         )
+        val indexedFrames = runCatching {
+            JSONObject(frameIndex.readText(Charsets.UTF_8)).optJSONArray("frames") ?: org.json.JSONArray()
+        }.getOrDefault(org.json.JSONArray())
+        val trackingCount = (0 until indexedFrames.length()).count { index ->
+            indexedFrames.optJSONObject(index)?.optString("kind") in setOf("tracking", "tracking_and_keyframe")
+        }
+        streams.put("provisional_tracking", JSONObject()
+            .put("available", trackingCount > 0)
+            .put("path", if (trackingCount > 0) "metadata/frame_index.json" else JSONObject.NULL)
+            .put("record_count", trackingCount)
+            .put("unavailable_reason", if (trackingCount > 0) JSONObject.NULL else "No committed tracking frames found during recovery")
+            .put("format", if (trackingCount > 0) "json-provisional-tracking-frame-index-v0.2.0" else JSONObject.NULL))
+        val trackingStatusFile = File(root, "tracking/tracking_status.json")
+        if (trackingStatusFile.isFile && !Files.isSymbolicLink(trackingStatusFile.toPath())) {
+            val trackingStatus = runCatching { JSONObject(trackingStatusFile.readText(Charsets.UTF_8)) }.getOrNull()
+                ?: JSONObject()
+            trackingStatus.put("status", if (trackingCount > 0) "recovered_interrupted" else
+                if (trackingStatus.optBoolean("configured", false)) "configured_no_samples" else "unavailable")
+                .put("recorded_frame_count", trackingCount)
+                .put("recovered_after_process_interruption", true)
+            writeJsonAtomic(trackingStatusFile, trackingStatus)
+        }
         val imuFile = File(root, "sensors/imu.csv")
         val imuCount = countCsvRecords(imuFile)
         updateStream(streams, "imu", imuCount, if (imuCount > 0) "sensors/imu.csv" else null,

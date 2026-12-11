@@ -49,17 +49,20 @@ is configured for compile/target SDK 35 and min SDK 26. The current app
 includes a Camera2 and sensor capability probe, a UCP writer, and
 accelerometer/gyroscope logging.
 
-No Gradle wrapper or Android SDK is bundled. Install compile SDK 35 and
-build-tools separately if not already present. The Android source compiles
-cleanly with Gradle 8.13, but requires a physical-device regression run on the
-Vivo V2109 against the latest source state.
+The Gradle wrapper scripts are included; the Gradle 8.13 distribution and
+Android SDK are not vendored. Install compile SDK 35 and build-tools separately
+if not already present. The v0.8.0 Android application was not rebuilt in the
+current development environment because no Android SDK is configured and the
+Gradle distribution could not be fetched. Build it locally, then run a
+physical-device regression on the Vivo V2109.
 
 First on-device procedure:
 1. Install the debug build and grant camera permission.
-2. Grant `HIGH_SAMPLING_RATE_SENSORS` permission if capture start fails with
-   `INCOMPLETE Capture start failed`. This is a normal permission: set it in
-   Android Settings → Apps → UrbanCapture → Permissions, or add it to
-   `AndroidManifest.xml` before building.
+2. Install the v0.8.0 build. The manifest declares
+   `android.permission.HIGH_SAMPLING_RATE_SENSORS`, and the IMU recorder uses an
+   explicit interval of at least 5,000 µs instead of requesting 0 µs with
+   `SENSOR_DELAY_FASTEST`. This is a normal install-time permission, not a
+   runtime dialog permission. See docs/25 and docs/27 if the old error persists.
 3. Generate/export `device_profile.json`.
 4. Inspect camera IDs, timestamp source, supported JPEG/YUV sizes, sensor inventory and advertised minimum delays.
 5. Compare advertised sensor delays with measured rates from a short IMU capture.

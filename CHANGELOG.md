@@ -1,3 +1,33 @@
+## 0.8.0 — Capture reliability, tracking stream and photogrammetry bridge
+
+### Fixed
+- Replaced `SENSOR_DELAY_FASTEST` (0 µs) with an explicit sensor sampling period of at least 5,000 µs; the supplied Vivo sensors therefore receive a 200 Hz nominal request instead of a zero-period request. Declared `HIGH_SAMPLING_RATE_SENSORS` as a normal install-time permission and incremented Android `versionCode` to 2 / `versionName` to 0.8.0.
+- Prevented session export while recording or transitioning; pinned the selected session while the document picker is open and added complete checksum/path verification before ZIP creation and entry reads.
+- Made PNOA artifact auditing newline-aware so exact CSV content survives CRLF/LF normalization without being reported as a content change.
+
+### Added
+- Best-effort simultaneous Camera2 YUV tracking stream (640×480-class, 10 FPS target), bounded asynchronous write queue, JPEG tracking frames and explicit fallback/drop diagnostics. This is an image stream only, not optical flow or VIO.
+- Additional high-resolution frame metadata from Camera2 `TotalCaptureResult`: focal length, autofocus mode/state, auto-exposure state and crop region.
+- Sensor request and delivered-rate diagnostics, tracking-stream cadence/drop analysis and more detailed session reports.
+- OpenCV checkerboard intrinsic calibration tool with per-view reprojection errors, separate versioned output and atomic publication.
+- UCP 0.2 → COLMAP bridge with source-frame mapping, camera-ID/resolution/crop/orientation/hash checks, dry-run plans and optional sparse/dense execution orchestration.
+- COLMAP 4.2.1 Windows compatibility for the COLMAP bridge: renamed GPU options (`--FeatureExtraction.use_gpu`, `--FeatureMatching.use_gpu`), automatic `--output_path` directory creation for the mapper, and documentation for sparse model visualization (points-only PLY), dense mesh output (`meshed-poisson.ply`) and COLMAP installation on Windows.
+- PNOA artifact audit and release documentation in `docs/27-v0-8-capture-reliability-and-colmap.md`.
+
+### Verification
+- Python `pytest`: 100 passed.
+- Kotlin/JVM core tests passed.
+- C++17 build with PROJ enabled and CTest passed (1/1).
+- JSON syntax/schema validation passed.
+- PNOA TIFF hashes verified; CSV contents match after exact newline normalization; missing `preview_sample.ply` remains an explicit warning.
+- Android APK build and physical Vivo regression were not performed in this environment; the IMU fix is implemented in source and requires a rebuilt v0.8.0 APK to verify on-device.
+
+### Remaining validation
+- Rebuild/install the v0.8.0 APK and verify the old 0 µs permission error is gone.
+- Measure actual camera/IMU/GNSS rates and simultaneous YUV/JPEG stream stability on the Vivo V2109.
+- Calibrate the camera from checkerboard images and execute a real UCP-to-COLMAP sparse reconstruction.
+- Camera/IMU synchronization, VIO/SLAM, georeferencing, dense facade reconstruction and game-ready assets remain future phases.
+
 ## 0.7.0 — UCP capture diagnostics and processing gates
 
 ### Added
@@ -26,9 +56,10 @@
   JPEG dimensions, GNSS accuracy and capture-result pairing.
 - Camera2 timestamp source remains `unknown` in the supplied device profile;
   camera/IMU synchronization is still blocked.
-- On capture start, if the device reports `HIGH_SAMPLING_RATE_SENSORS` permission
-  missing, grant it through Android Settings → Apps → UrbanCapture → Permissions
-  or add it to the app manifest before building.
+- Known v0.7.0 issue (superseded by v0.8.0): the recorder requested a 0 µs
+  period via `SENSOR_DELAY_FASTEST`. Do not try to grant the normal permission
+  through a runtime settings dialog; v0.8.0 declares it in the manifest and
+  uses a bounded positive sampling period.
 
 ## 0.6.0 — Vivo field-capture integration and safe UCP ZIP import
 

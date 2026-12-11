@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/urban-zaragoza/schemas/ucp/tracking-status.schema.json",
+  "title": "UCP 0.2.0 provisional Camera2 tracking stream status",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "configured",
+    "status",
+    "reason",
+    "recorded_frame_count"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.2.0"
+    },
+    "configured": {
+      "type": "boolean"
+    },
+    "status": {
+      "enum": [
+        "unavailable",
+        "configured_no_samples",
+        "available"
+      ]
+    },
+    "reason": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "width": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1
+    },
+    "height": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1
+    },
+    "requested_fps": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1,
+      "maximum": 60
+    },
+    "recorded_frame_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "dropped_frame_count": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "throttled_frame_count": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    }
+  },
+  "additionalProperties": false
+}

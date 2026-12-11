@@ -28,7 +28,7 @@ class UcpSessionWriter(private val sessionDirectory: File) {
         const val UCP_VERSION = "0.2.0"
         const val ELAPSED_REALTIME_DOMAIN = "android_elapsed_realtime_ns"
         const val IMU_CLOCK_DOMAIN = "android_sensor_event_elapsed_realtime_ns"
-        private const val APP_VERSION = "0.6.0-dev"
+        private const val APP_VERSION = "0.8.0"
         private const val STREAM_FLUSH_EVERY = 64
     }
 
@@ -37,7 +37,7 @@ class UcpSessionWriter(private val sessionDirectory: File) {
     private var started = false
     private var closed = false
     private var startElapsedRealtimeNs = 0L
-    private var lastCameraTimestampNs = -1L
+    private val cameraTimestampsNs = mutableSetOf<Long>()
     private var lastGnssElapsedRealtimeNs = -1L
     private var imuCount = 0L
     private var gnssCount = 0L
@@ -104,7 +104,7 @@ class UcpSessionWriter(private val sessionDirectory: File) {
                 .put("frames", unavailableStream("No camera frames recorded"))
                 .put("imu", unavailableStream("No IMU samples recorded"))
                 .put("gnss", unavailableStream("No GNSS fixes recorded"))
-                .put("provisional_tracking", unavailableStream("Provisional tracking is not implemented")))
+                .put("provisional_tracking", unavailableStream("Tracking is not configured for this camera session")))
             .put("calibration", JSONObject()
                 .put("device_info", if (profileBytes != null) "calibration/device_info.json" else JSONObject.NULL)
                 .put("camera_intrinsics", JSONObject.NULL)
@@ -150,11 +150,17 @@ class UcpSessionWriter(private val sessionDirectory: File) {
         captureResultAvailable: Boolean,
         exposureTimeNs: Long? = null,
         iso: Int? = null,
-        focusDistanceDiopters: Float? = null
+        focusDistanceDiopters: Float? = null,
+        focalLengthMm: Float? = null,
+        autofocusMode: Int? = null,
+        autofocusState: Int? = null,
+        autoExposureState: Int? = null,
+        cropRegion: IntArray? = null
     ) {
         ensureWritable()
-        require(cameraTimestampNs > 0L && cameraTimestampNs > lastCameraTimestampNs) {
-            "Camera sensor timestamps must be positive and strictly increasing for this camera"
+        require(cameraTimestampNs > 0L) { "Camera sensor timestamp must be positive" }
+        require(cameraTimestampNs !in cameraTimestampsNs) {
+            "Duplicate Camera2 SENSOR_TIMESTAMP across captured outputs: $cameraTimestampNs"
         }
         require(imageCallbackElapsedRealtimeNs >= 0L) { "Image callback elapsed-realtime timestamp must be non-negative" }
         require(width > 0 && height > 0) { "Frame dimensions must be positive" }
@@ -192,18 +198,27 @@ class UcpSessionWriter(private val sessionDirectory: File) {
             .put("exposure_time_ns", exposureTimeNs ?: JSONObject.NULL)
             .put("iso", iso ?: JSONObject.NULL)
             .put("focus_distance_diopters", focusDistanceDiopters?.toDouble() ?: JSONObject.NULL)
+            .put("focal_length_mm", focalLengthMm?.toDouble() ?: JSONObject.NULL)
+            .put("autofocus_mode", autofocusMode ?: JSONObject.NULL)
+            .put("autofocus_state", autofocusState ?: JSONObject.NULL)
+            .put("auto_exposure_state", autoExposureState ?: JSONObject.NULL)
+            .put("crop_region", cropRegion?.let { values ->
+                require(values.size == 4 && values[2] > values[0] && values[3] > values[1]) { "Invalid Camera2 crop region" }
+                JSONObject().put("left", values[0]).put("top", values[1]).put("right", values[2]).put("bottom", values[3])
+            } ?: JSONObject.NULL)
             .put("sha256", sha256(target))
 
         frames.put(record)
+        cameraTimestampsNs.add(cameraTimestampNs)
         try {
             writeJsonAtomic(File(sessionDirectory, "metadata/frame_index.json"),
                 JSONObject().put("schema_version", UCP_VERSION).put("frames", frames))
         } catch (failure: Exception) {
             frames.remove(frames.length() - 1)
+            cameraTimestampsNs.remove(cameraTimestampNs)
             target.delete()
             throw failure
         }
-        lastCameraTimestampNs = cameraTimestampNs
         updateStream("frames", "metadata/frame_index.json", frames.length().toLong(), "json-frame-index-v0.2.0")
     }
 
@@ -309,6 +324,59 @@ class UcpSessionWriter(private val sessionDirectory: File) {
         }
     }
 
+    /** Persist provisional low-resolution tracking status separately from still keyframes. */
+    @Synchronized
+    fun updateProvisionalTrackingStatus(
+        configured: Boolean,
+        reason: String?,
+        width: Int? = null,
+        height: Int? = null,
+        requestedFps: Int? = null,
+        droppedFrames: Long? = null,
+        throttledFrames: Long? = null
+    ) {
+        ensureWritable()
+        val trackingCount = (0 until frames.length()).count { index ->
+            frames.getJSONObject(index).optString("kind") in setOf("tracking", "tracking_and_keyframe")
+        }.toLong()
+        val statusFile = File(sessionDirectory, "tracking/tracking_status.json")
+        val previous = if (statusFile.isFile) runCatching { JSONObject(statusFile.readText()) }.getOrNull()
+            ?: JSONObject() else JSONObject()
+        fun previousInt(key: String): Int? = previous.opt(key).let { it as? Number }?.toInt()
+        fun previousLong(key: String): Long? = previous.opt(key).let { it as? Number }?.toLong()
+        val previousReason = previous.opt("reason")?.takeIf { it !== JSONObject.NULL }?.toString()
+        val effectiveReason = reason ?: previousReason?.takeIf { it.isNotBlank() }
+        val effectiveWidth = width ?: previousInt("width")
+        val effectiveHeight = height ?: previousInt("height")
+        val effectiveFps = requestedFps ?: previousInt("requested_fps")
+        val effectiveDropped = droppedFrames ?: previousLong("dropped_frame_count")
+        val effectiveThrottled = throttledFrames ?: previousLong("throttled_frame_count")
+        val effectiveConfigured = configured || previous.optBoolean("configured", false)
+        val payload = JSONObject()
+            .put("schema_version", UCP_VERSION)
+            .put("configured", effectiveConfigured)
+            .put("status", when {
+                !effectiveConfigured -> "unavailable"
+                trackingCount > 0 -> "available"
+                else -> "configured_no_samples"
+            })
+            .put("reason", effectiveReason ?: JSONObject.NULL)
+            .put("width", effectiveWidth ?: JSONObject.NULL)
+            .put("height", effectiveHeight ?: JSONObject.NULL)
+            .put("requested_fps", effectiveFps ?: JSONObject.NULL)
+            .put("recorded_frame_count", trackingCount)
+            .put("dropped_frame_count", effectiveDropped ?: JSONObject.NULL)
+            .put("throttled_frame_count", effectiveThrottled ?: JSONObject.NULL)
+        writeJsonAtomic(statusFile, payload)
+        manifest.getJSONObject("streams").put("provisional_tracking", JSONObject()
+            .put("available", trackingCount > 0)
+            .put("path", if (trackingCount > 0) "metadata/frame_index.json" else JSONObject.NULL)
+            .put("record_count", trackingCount)
+            .put("unavailable_reason", if (trackingCount > 0) JSONObject.NULL else (effectiveReason ?: "Tracking stream has not committed samples"))
+            .put("format", if (trackingCount > 0) "json-provisional-tracking-frame-index-v0.2.0" else JSONObject.NULL))
+        writeJsonAtomic(File(sessionDirectory, "manifest.json"), manifest)
+    }
+
     @Synchronized
     fun updateSensorStatus(
         sensorKey: String,
@@ -318,7 +386,16 @@ class UcpSessionWriter(private val sessionDirectory: File) {
         vendor: String? = null,
         version: Int? = null,
         minDelayUs: Int? = null,
+        requestedSamplingPeriodUs: Int? = null,
         measuredRateHz: Double? = null,
+        sampleCount: Long? = null,
+        firstTimestampNs: Long? = null,
+        lastTimestampNs: Long? = null,
+        meanIntervalNs: Double? = null,
+        minIntervalNs: Long? = null,
+        maxIntervalNs: Long? = null,
+        largeGapCount: Long? = null,
+        outOfOrderCount: Long? = null,
         timestampSource: String? = null
     ) {
         ensureWritable()
@@ -333,7 +410,16 @@ class UcpSessionWriter(private val sessionDirectory: File) {
             .put("vendor", vendor ?: JSONObject.NULL)
             .put("version", version ?: JSONObject.NULL)
             .put("min_delay_us", minDelayUs ?: JSONObject.NULL)
+            .put("requested_sampling_period_us", requestedSamplingPeriodUs ?: JSONObject.NULL)
             .put("measured_rate_hz", measuredRateHz ?: JSONObject.NULL)
+            .put("sample_count", sampleCount ?: JSONObject.NULL)
+            .put("first_timestamp_ns", firstTimestampNs ?: JSONObject.NULL)
+            .put("last_timestamp_ns", lastTimestampNs ?: JSONObject.NULL)
+            .put("mean_interval_ns", meanIntervalNs ?: JSONObject.NULL)
+            .put("min_interval_ns", minIntervalNs ?: JSONObject.NULL)
+            .put("max_interval_ns", maxIntervalNs ?: JSONObject.NULL)
+            .put("large_gap_count", largeGapCount ?: JSONObject.NULL)
+            .put("out_of_order_count", outOfOrderCount ?: JSONObject.NULL)
             .put("timestamp_source", timestampSource ?: JSONObject.NULL)
         status.getJSONObject("sensors").put(sensorKey, sensor)
         writeJsonAtomic(statusFile, status)
@@ -376,8 +462,16 @@ class UcpSessionWriter(private val sessionDirectory: File) {
     fun finalizeSession() {
         ensureWritable()
         require(frames.length() > 0) { "Cannot close a session without at least one captured frame" }
+        sortFrameIndexByCameraTimestamp()
+        writeJsonAtomic(File(sessionDirectory, "metadata/frame_index.json"),
+            JSONObject().put("schema_version", UCP_VERSION).put("frames", frames))
         validateIndexedFrameFiles()
         updateStream("frames", "metadata/frame_index.json", frames.length().toLong(), "json-frame-index-v0.2.0")
+        updateProvisionalTrackingStatus(
+            configured = File(sessionDirectory, "tracking/tracking_status.json").let { it.isFile &&
+                runCatching { JSONObject(it.readText()).optBoolean("configured", false) }.getOrDefault(false) },
+            reason = null
+        )
         flushImuStream()
         flushGnssStream()
         if (imuCount > 0) persistImuStreamMetadata()
@@ -413,6 +507,12 @@ class UcpSessionWriter(private val sessionDirectory: File) {
     @Synchronized
     fun abort(reason: String = "Capture interrupted") {
         if (!started || closed) return
+        runCatching {
+            sortFrameIndexByCameraTimestamp()
+            writeJsonAtomic(File(sessionDirectory, "metadata/frame_index.json"),
+                JSONObject().put("schema_version", UCP_VERSION).put("frames", frames))
+            updateStream("frames", "metadata/frame_index.json", frames.length().toLong(), "json-frame-index-v0.2.0")
+        }
         runCatching { flushImuStream() }
         runCatching { flushGnssStream() }
         if (imuCount > 0) runCatching { persistImuStreamMetadata() }
@@ -421,6 +521,11 @@ class UcpSessionWriter(private val sessionDirectory: File) {
         runCatching { gnssOutput?.close() }
         imuOutput = null
         gnssOutput = null
+        runCatching {
+            val previous = File(sessionDirectory, "tracking/tracking_status.json")
+            val configured = previous.isFile && JSONObject(previous.readText()).optBoolean("configured", false)
+            updateProvisionalTrackingStatus(configured, reason)
+        }
         manifest.getJSONObject("session")
             .put("status", "incomplete")
             .put("closed_utc", JSONObject.NULL)
@@ -474,6 +579,20 @@ class UcpSessionWriter(private val sessionDirectory: File) {
     }
 
 
+
+    /** Camera2 YUV and JPEG outputs can reach their listeners in different callback order. */
+    private fun sortFrameIndexByCameraTimestamp() {
+        val ordered = (0 until frames.length()).map { frames.getJSONObject(it) }
+            .sortedBy { it.getLong("camera_timestamp_ns") }
+        var previous = -1L
+        ordered.forEach { frame ->
+            val timestamp = frame.getLong("camera_timestamp_ns")
+            require(timestamp > previous) { "Camera2 frame timestamps are duplicated or invalid: $timestamp" }
+            previous = timestamp
+        }
+        while (frames.length() > 0) frames.remove(frames.length() - 1)
+        ordered.forEach { frames.put(it) }
+    }
 
     private fun validateIndexedFrameFiles() {
         val indexed = (0 until frames.length()).map { index ->

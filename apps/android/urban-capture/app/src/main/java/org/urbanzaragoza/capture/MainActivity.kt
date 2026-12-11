@@ -59,6 +59,8 @@ class MainActivity : Activity(), TextureView.SurfaceTextureListener {
     private var locationPermissionAsked = false
     private var lastSavedFrameCount = 0
     @Volatile private var lastSessionDirectory: java.io.File? = null
+    @Volatile private var pendingExportDirectory: java.io.File? = null
+    @Volatile private var exportSelectionPending = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -366,35 +368,81 @@ class MainActivity : Activity(), TextureView.SurfaceTextureListener {
     }
 
     private fun exportSession() {
+        val state = controller?.state
+        if (state in setOf(
+                CaptureSessionController.State.PREPARING,
+                CaptureSessionController.State.READY,
+                CaptureSessionController.State.RECORDING,
+                CaptureSessionController.State.STOPPING,
+                CaptureSessionController.State.VALIDATING
+            )) {
+            renderState("Stop and close the capture session before exporting it. Live session directories are never archived.")
+            return
+        }
         val root = backend?.sessionDirectory()?.takeIf { it.isDirectory }
             ?: lastSessionDirectory?.takeIf { it.isDirectory }
         if (root == null || !root.isDirectory) {
             renderState("There is no session directory to export yet.")
             return
         }
+        val validation = runCatching { validateSessionForExport(root) }
+        if (validation.isFailure) {
+            renderState("Session is not safe to export: ${validation.exceptionOrNull()?.message ?: "integrity check failed"}")
+            return
+        }
+        pendingExportDirectory = root
+        exportSelectionPending = true
+        setBusy(true)
+        renderState("Choose a destination for the verified ${root.name} session archive…")
         val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
             addCategory(Intent.CATEGORY_OPENABLE)
             type = "application/zip"
             putExtra(Intent.EXTRA_TITLE, "${root.name}.zip")
         }
-        startActivityForResult(intent, REQUEST_EXPORT_SESSION)
+        try {
+            startActivityForResult(intent, REQUEST_EXPORT_SESSION)
+        } catch (failure: Exception) {
+            pendingExportDirectory = null
+            exportSelectionPending = false
+            renderState("Could not open the export destination picker: ${failure.message}")
+            refreshButtons()
+        }
     }
 
     @Deprecated("Storage Access Framework result callback retained for minSdk compatibility")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
-        if (resultCode != RESULT_OK) return
-        val uri: Uri = data?.data ?: return
         when (requestCode) {
-            REQUEST_EXPORT_PROFILE -> writeDocument(uri, "application/json") { output ->
-                output.write((profileJson ?: "{}").toByteArray(Charsets.UTF_8))
+            REQUEST_EXPORT_PROFILE -> {
+                if (resultCode != RESULT_OK) return
+                val uri: Uri = data?.data ?: return
+                writeDocument(uri, "application/json") { output ->
+                    output.write((profileJson ?: "{}").toByteArray(Charsets.UTF_8))
+                }
             }
             REQUEST_EXPORT_SESSION -> {
-                val root = backend?.sessionDirectory()?.takeIf { it.isDirectory }
-                    ?: lastSessionDirectory?.takeIf { it.isDirectory } ?: return
+                val root = pendingExportDirectory
+                pendingExportDirectory = null
+                exportSelectionPending = false
+                if (resultCode != RESULT_OK) {
+                    renderState("Session export cancelled.")
+                    refreshButtons()
+                    return
+                }
+                val uri: Uri = data?.data ?: run {
+                    renderState("No export destination was selected.")
+                    refreshButtons()
+                    return
+                }
+                if (root == null) {
+                    renderState("Export cancelled because the selected session is no longer available.")
+                    refreshButtons()
+                    return
+                }
                 setBusy(true)
                 lifecycleExecutor.execute {
                     try {
+                        validateSessionForExport(root)
                         contentResolver.openOutputStream(uri)?.use { output -> zipSession(root, output) }
                             ?: throw IllegalStateException("Could not open selected output URI")
                         runOnUiThread {
@@ -406,6 +454,7 @@ class MainActivity : Activity(), TextureView.SurfaceTextureListener {
                         runOnUiThread {
                             renderState("UCP export failed: ${failure.message}")
                             setBusy(false)
+                            refreshButtons()
                         }
                     }
                 }
@@ -423,9 +472,87 @@ class MainActivity : Activity(), TextureView.SurfaceTextureListener {
         }
     }
 
+    /**
+     * An exportable UCP must be closed or explicitly incomplete, and its
+     * checksum inventory must cover every regular file exactly once. This
+     * permits recovery exports while refusing live or partially-written data.
+     */
+    private fun validateSessionForExport(root: java.io.File) {
+        require(root.isDirectory && !java.nio.file.Files.isSymbolicLink(root.toPath())) {
+            "Session root is missing or is a symbolic link"
+        }
+        val canonicalRoot = root.canonicalFile
+        val manifestFile = java.io.File(canonicalRoot, "manifest.json")
+        require(manifestFile.isFile && !java.nio.file.Files.isSymbolicLink(manifestFile.toPath())) {
+            "manifest.json is missing or invalid"
+        }
+        val manifest = org.json.JSONObject(manifestFile.readText(Charsets.UTF_8))
+        val status = manifest.optJSONObject("session")?.optString("status")
+        require(status == "closed" || status == "incomplete") {
+            "Only closed or recovered incomplete sessions can be exported (status=$status)"
+        }
+        if (status == "closed") {
+            require(manifest.optJSONObject("integrity")?.optBoolean("verified", false) == true) {
+                "Closed session does not declare verified integrity"
+            }
+        }
+
+        val checksum = java.io.File(canonicalRoot, "checksums.sha256")
+        require(checksum.isFile && !java.nio.file.Files.isSymbolicLink(checksum.toPath())) {
+            "checksums.sha256 is missing"
+        }
+        val expected = linkedMapOf<String, String>()
+        checksum.readLines(Charsets.UTF_8).forEachIndexed { index, line ->
+            if (line.isBlank() || line.startsWith("#")) return@forEachIndexed
+            val separator = line.indexOf("  ")
+            require(separator == 64) { "Malformed checksum entry at line ${index + 1}" }
+            val digest = line.substring(0, separator).lowercase()
+            val relative = line.substring(separator + 2)
+            require(digest.matches(Regex("[0-9a-f]{64}"))) { "Invalid SHA-256 at line ${index + 1}" }
+            require(relative.isNotBlank() && !relative.startsWith("/") && !relative.contains("\\") &&
+                relative.split('/').none { it.isBlank() || it == "." || it == ".." }) {
+                "Unsafe path in checksum inventory: $relative"
+            }
+            require(expected.put(relative, digest) == null) { "Duplicate checksum path: $relative" }
+        }
+        require(expected.isNotEmpty()) { "Checksum inventory is empty" }
+
+        val actual = linkedSetOf<String>()
+        canonicalRoot.walkTopDown().forEach { file ->
+            require(!java.nio.file.Files.isSymbolicLink(file.toPath())) {
+                "Symbolic links are not allowed in a UCP export: ${file.relativeTo(canonicalRoot)}"
+            }
+            if (file.isFile && file.canonicalFile != checksum.canonicalFile) {
+                val relative = file.relativeTo(canonicalRoot).invariantSeparatorsPath
+                require(!relative.endsWith(".tmp")) { "Temporary write remains in session: $relative" }
+                actual.add(relative)
+                val expectedDigest = expected[relative]
+                    ?: throw IllegalStateException("File is not listed in checksums.sha256: $relative")
+                val digest = java.security.MessageDigest.getInstance("SHA-256")
+                file.inputStream().buffered().use { input ->
+                    val buffer = ByteArray(1024 * 1024)
+                    while (true) {
+                        val count = input.read(buffer)
+                        if (count < 0) break
+                        digest.update(buffer, 0, count)
+                    }
+                }
+                val actualDigest = digest.digest().joinToString("") { "%02x".format(it) }
+                require(actualDigest == expectedDigest) { "SHA-256 mismatch: $relative" }
+            }
+        }
+        require(actual == expected.keys) {
+            "Checksum inventory does not match package files; missing=${expected.keys - actual}, unlisted=${actual - expected.keys}"
+        }
+    }
+
     private fun zipSession(root: java.io.File, output: OutputStream) {
+        validateSessionForExport(root)
         ZipOutputStream(BufferedOutputStream(output)).use { zip ->
-            val files = root.walkTopDown().filter { it.isFile }.sortedBy { it.relativeTo(root).invariantSeparatorsPath }.toList()
+            val files = root.walkTopDown()
+                .filter { it.isFile }
+                .sortedBy { it.relativeTo(root).invariantSeparatorsPath }
+                .toList()
             require(files.isNotEmpty()) { "Session directory is empty" }
             files.forEach { file ->
                 require(!java.nio.file.Files.isSymbolicLink(file.toPath())) { "Symlinks cannot be exported" }
@@ -454,14 +581,27 @@ class MainActivity : Activity(), TextureView.SurfaceTextureListener {
 
     private fun setBusy(busy: Boolean) {
         if (!::startButton.isInitialized) return
-        profileButton.isEnabled = !busy
-        exportProfileButton.isEnabled = !busy
-        startButton.isEnabled = !busy && previewView.isAvailable
-        captureButton.isEnabled = !busy && controller?.state == CaptureSessionController.State.RECORDING
-        stopButton.isEnabled = !busy && controller?.state == CaptureSessionController.State.RECORDING
-        exportButton.isEnabled = !busy && (
-            backend?.sessionDirectory()?.isDirectory == true || lastSessionDirectory?.isDirectory == true
+        val state = controller?.state
+        val transitionActive = state in setOf(
+            CaptureSessionController.State.PREPARING,
+            CaptureSessionController.State.READY,
+            CaptureSessionController.State.RECORDING,
+            CaptureSessionController.State.STOPPING,
+            CaptureSessionController.State.VALIDATING
         )
+        val currentRoot = backend?.sessionDirectory()?.takeIf { it.isDirectory }
+            ?: lastSessionDirectory?.takeIf { it.isDirectory }
+        val status = currentRoot?.let { root ->
+            runCatching { org.json.JSONObject(java.io.File(root, "manifest.json").readText()).optJSONObject("session")?.optString("status") }
+                .getOrNull()
+        }
+        val exportable = status == "closed" || status == "incomplete"
+        profileButton.isEnabled = !busy && !transitionActive
+        exportProfileButton.isEnabled = !busy && !transitionActive
+        startButton.isEnabled = !busy && !transitionActive && !exportSelectionPending && previewView.isAvailable
+        captureButton.isEnabled = !busy && state == CaptureSessionController.State.RECORDING
+        stopButton.isEnabled = !busy && state == CaptureSessionController.State.RECORDING
+        exportButton.isEnabled = !busy && !transitionActive && !exportSelectionPending && exportable
     }
 
     private fun refreshButtons() = setBusy(false)

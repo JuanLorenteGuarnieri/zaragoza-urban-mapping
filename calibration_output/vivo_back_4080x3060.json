@@ -1,0 +1,70 @@
+{
+  "schema_version": "1.0.0",
+  "camera_id": "0",
+  "image_width": 4080,
+  "image_height": 3060,
+  "camera_model": "OPENCV",
+  "intrinsics": {
+    "fx_px": 3177.3315897648617,
+    "fy_px": 3175.6925237729085,
+    "cx_px": 2022.7103545708048,
+    "cy_px": 1515.1153649218935,
+    "k1": 0.12269302957556912,
+    "k2": -0.2615987860929024,
+    "p1": -0.00022643474031798375,
+    "p2": -0.0012263087706937718
+  },
+  "calibration_method": "OpenCV checkerboard calibrateCamera; k3 fixed to zero",
+  "calibration_target": "checkerboard inner corners 9x6; square=25 mm",
+  "rms_reprojection_error_px": 1.0389500719439053,
+  "calibration_image_count": 13,
+  "calibration_images": [
+    "IMG_20261211_211509.jpg",
+    "IMG_20261211_211514.jpg",
+    "IMG_20261211_211519.jpg",
+    "IMG_20261211_211524.jpg",
+    "IMG_20261211_211529.jpg",
+    "IMG_20261211_211553.jpg",
+    "IMG_20261211_211559.jpg",
+    "IMG_20261211_211605.jpg",
+    "IMG_20261211_211610.jpg",
+    "IMG_20261211_211616.jpg",
+    "IMG_20261211_211623.jpg",
+    "IMG_20261211_211628.jpg",
+    "IMG_20261211_211639.jpg"
+  ],
+  "rejected_images": [
+    {
+      "path": "IMG_20261211_211537.jpg",
+      "reason": "checkerboard inner corners not found"
+    },
+    {
+      "path": "IMG_20261211_211546.jpg",
+      "reason": "checkerboard inner corners not found"
+    },
+    {
+      "path": "IMG_20261211_211634.jpg",
+      "reason": "checkerboard inner corners not found"
+    }
+  ],
+  "per_view_reprojection_error_px": [
+    1.0624793991884178,
+    1.0550545477607265,
+    0.9302499806233352,
+    0.7821475466339214,
+    1.3078015250569193,
+    0.8964593416423497,
+    0.8740112745850405,
+    1.0677953895237284,
+    0.7628724153128692,
+    0.8790154297444192,
+    0.8355633402371156,
+    1.6060780528933003,
+    1.1238208923001027
+  ],
+  "max_per_view_reprojection_error_px": 1.6060780528933003,
+  "calibrated_utc": "2026-12-11T20:20:27Z",
+  "focus_mode": "unknown; reproduce the capture app focus/zoom configuration",
+  "notes": "Measured calibration for the exact JPEG resolution and camera output mode. Keep focal length/zoom and focus behavior consistent during mapping; inspect per-view errors. Do not treat this calibration as valid for another resolution, camera ID, crop region or lens.",
+  "warnings": []
+}

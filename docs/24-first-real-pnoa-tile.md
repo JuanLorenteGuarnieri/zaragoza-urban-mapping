@@ -71,10 +71,30 @@ python scripts/process_laz_tile.py decode \
 - `ground_min_raw.tif` — minimum observed Z from class 2 per cell (no interpolation)
 - `classification_counts.csv` — counts per LAS class with Z ranges
 - `return_counts.csv` — decoded return histogram, checked against header
+- `decoded_analysis.json` — metrics and consistency checks
+- `artifact_audit.json` — per-product SHA-256 and size audit
+- `checksums.sha256` — integrity inventory of all products
 
 All decoded XYZ coordinates were verified against header bounds. The decode
 pipeline compares all LAS 1.4 return counters with their decoded counterparts
 and refuses to overwrite a non-empty output directory.
+
+### Delivery audit of the latest uploaded project ZIP
+
+The processing report is retained from the original decode, but it does not
+mean every reported output is present in the current repository archive.
+The audit verifies that `density.tif` and `ground_min_raw.tif` match their 
+recorded SHA-256 values. The two CSVs differ in raw 
+byte length/hash only because this copy uses LF line endings; converting
+back to CRLF reproduces the exact recorded source hashes. No other unexpected
+or changed artefacts were found.
+
+Run the audit again after copying or regenerating the preview:
+
+```bash
+python scripts/audit_pnoa_artifacts.py \
+  data/processed/pnoa/zaragoza_672-4613/decoded_001 --json
+```
 
 ## Header-only audit
 
@@ -85,10 +105,6 @@ python scripts/process_laz_tile.py inspect \
   data/third_party/pnoa/PNOA_2023_ARA_672-4613_H30_NPC02.laz \
   data/processed/pnoa/zaragoza_672-4613/audit_001
 ```
-
-## Office references
-
-[Same references as before — all still applicable]
 
 ## Findings directly read from the uploaded file
 

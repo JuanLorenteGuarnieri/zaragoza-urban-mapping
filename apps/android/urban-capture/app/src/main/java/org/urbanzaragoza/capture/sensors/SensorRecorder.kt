@@ -23,7 +23,8 @@ interface SensorRecorder {
  */
 class AndroidSensorRecorder(
     context: Context,
-    private val sessionWriter: UcpSessionWriter
+    private val sessionWriter: UcpSessionWriter,
+    private val onRecorderError: (String) -> Unit = {}
 ) : SensorRecorder, SensorEventListener {
     private val sensorManager = context.getSystemService(Context.SENSOR_SERVICE) as SensorManager
     private var workerThread: HandlerThread? = null
@@ -34,9 +35,17 @@ class AndroidSensorRecorder(
     private data class RateStats(
         var firstTimestampNs: Long = -1L,
         var lastTimestampNs: Long = -1L,
-        var count: Long = 0L
+        var sampleCount: Long = 0L,
+        var monotonicIntervals: Long = 0L,
+        var intervalSumNs: Long = 0L,
+        var minIntervalNs: Long = Long.MAX_VALUE,
+        var maxIntervalNs: Long = 0L,
+        var largeGapCount: Long = 0L,
+        var outOfOrderCount: Long = 0L
     )
+
     private val rateStats = mutableMapOf<Int, RateStats>()
+    private val requestedPeriodsUs = mutableMapOf<Int, Int>()
 
     private val requestedTypes = listOf(
         Sensor.TYPE_ACCELEROMETER,
@@ -71,64 +80,96 @@ class AndroidSensorRecorder(
         workerHandler = handler
         running = true
 
-        val availableTypes = sensorManager.getSensorList(Sensor.TYPE_ALL).map { it.type }.toSet()
-        requestedTypes.forEach { sensorType ->
-            val key = sensorTypeName(sensorType)
-            if (sensorType !in availableTypes) {
-                sessionWriter.updateSensorStatus(key, false, "device does not expose this sensor")
-                return@forEach
+        try {
+            val availableTypes = sensorManager.getSensorList(Sensor.TYPE_ALL).map { it.type }.toSet()
+            requestedTypes.forEach { sensorType ->
+                val key = sensorTypeName(sensorType)
+                if (sensorType !in availableTypes) {
+                    sessionWriter.updateSensorStatus(key, false, "device does not expose this sensor")
+                    return@forEach
+                }
+                val sensor = sensorManager.getDefaultSensor(sensorType)
+                if (sensor == null) {
+                    sessionWriter.updateSensorStatus(key, false, "sensor is listed but no default instance is available")
+                    return@forEach
+                }
+
+                // Never use SENSOR_DELAY_FASTEST (0 us): on Android 12+ it can
+                // require HIGH_SAMPLING_RATE_SENSORS and asks for an unbounded rate.
+                // The Vivo profile reports 5,000 us, so this requests at most 200 Hz.
+                val requestedPeriodUs = SensorSamplingPolicy.requestedPeriodUs(sensor.minDelay)
+                try {
+                    val registered = sensorManager.registerListener(
+                        this,
+                        sensor,
+                        requestedPeriodUs,
+                        0, // no batching: retain sample arrival order for VIO diagnostics
+                        handler
+                    )
+                    if (registered) {
+                        registeredSensors[sensorType] = sensor
+                        rateStats[sensorType] = RateStats()
+                        requestedPeriodsUs[sensorType] = requestedPeriodUs
+                        sessionWriter.updateSensorStatus(
+                            key,
+                            available = true,
+                            reason = null,
+                            name = sensor.name,
+                            vendor = sensor.vendor,
+                            version = sensor.version,
+                            minDelayUs = sensor.minDelay,
+                            requestedSamplingPeriodUs = requestedPeriodUs,
+                            timestampSource = "SensorEvent.timestamp (elapsed realtime since boot)"
+                        )
+                    } else {
+                        sessionWriter.updateSensorStatus(
+                            key,
+                            available = false,
+                            reason = "SensorManager rejected listener registration",
+                            name = sensor.name,
+                            vendor = sensor.vendor,
+                            version = sensor.version,
+                            minDelayUs = sensor.minDelay,
+                            requestedSamplingPeriodUs = requestedPeriodUs
+                        )
+                    }
+                } catch (failure: RuntimeException) {
+                    // A sensor may reject registration independently. Record the
+                    // exact reason and continue so a redundant uncalibrated sensor
+                    // does not prevent use of its calibrated counterpart.
+                    runCatching { sensorManager.unregisterListener(this, sensor) }
+                    sessionWriter.updateSensorStatus(
+                        key,
+                        available = false,
+                        reason = "listener registration failed: ${failure.javaClass.simpleName}: ${failure.message}",
+                        name = sensor.name,
+                        vendor = sensor.vendor,
+                        version = sensor.version,
+                        minDelayUs = sensor.minDelay,
+                        requestedSamplingPeriodUs = requestedPeriodUs
+                    )
+                }
             }
-            val sensor = sensorManager.getDefaultSensor(sensorType)
-            if (sensor == null) {
-                sessionWriter.updateSensorStatus(key, false, "sensor is listed but no default instance is available")
-                return@forEach
+
+            val hasAccelerometer = registeredSensors.keys.any {
+                it == Sensor.TYPE_ACCELEROMETER || it == Sensor.TYPE_ACCELEROMETER_UNCALIBRATED
             }
-            val registered = sensorManager.registerListener(
-                this,
-                sensor,
-                SensorManager.SENSOR_DELAY_FASTEST,
-                handler
-            )
-            if (registered) {
-                registeredSensors[sensorType] = sensor
-                rateStats[sensorType] = RateStats()
-                sessionWriter.updateSensorStatus(
-                    key,
-                    available = true,
-                    reason = null,
-                    name = sensor.name,
-                    vendor = sensor.vendor,
-                    version = sensor.version,
-                    minDelayUs = sensor.minDelay,
-                    timestampSource = "SensorEvent.timestamp (elapsed realtime since boot)"
-                )
-            } else {
-                sessionWriter.updateSensorStatus(
-                    key,
-                    available = false,
-                    reason = "SensorManager rejected listener registration",
-                    name = sensor.name,
-                    vendor = sensor.vendor,
-                    version = sensor.version,
-                    minDelayUs = sensor.minDelay
-                )
+            val hasGyroscope = registeredSensors.keys.any {
+                it == Sensor.TYPE_GYROSCOPE || it == Sensor.TYPE_GYROSCOPE_UNCALIBRATED
             }
-        }
-        val hasAccelerometer = registeredSensors.keys.any {
-            it == Sensor.TYPE_ACCELEROMETER || it == Sensor.TYPE_ACCELEROMETER_UNCALIBRATED
-        }
-        val hasGyroscope = registeredSensors.keys.any {
-            it == Sensor.TYPE_GYROSCOPE || it == Sensor.TYPE_GYROSCOPE_UNCALIBRATED
-        }
-        if (!hasAccelerometer || !hasGyroscope) {
-            // Do not allow the UI to report a usable inertial capture when one
-            // of the two essential motion channels failed to register.
-            stopAndFlush()
-            val missing = buildList {
-                if (!hasAccelerometer) add("accelerometer")
-                if (!hasGyroscope) add("gyroscope")
-            }.joinToString(" and ")
-            throw IllegalStateException("Could not register a usable $missing stream")
+            if (!hasAccelerometer || !hasGyroscope) {
+                val missing = buildList {
+                    if (!hasAccelerometer) add("accelerometer")
+                    if (!hasGyroscope) add("gyroscope")
+                }.joinToString(" and ")
+                throw IllegalStateException("Could not register a usable $missing stream")
+            }
+        } catch (failure: Exception) {
+            // startSensors() may fail after some listeners have registered.
+            // Roll them all back here because the lifecycle controller only
+            // marks the sensor source as started after this method returns.
+            runCatching { stopAndFlush() }
+            throw failure
         }
     }
 
@@ -139,25 +180,43 @@ class AndroidSensorRecorder(
                 "accelerometer", "gyroscope", "accelerometer_uncalibrated", "gyroscope_uncalibrated"
             )) return
         val stats = rateStats[event.sensor.type] ?: return
-        if (stats.firstTimestampNs < 0L) stats.firstTimestampNs = event.timestamp
-        stats.lastTimestampNs = event.timestamp
-        stats.count += 1
+        val timestamp = event.timestamp
+        if (stats.sampleCount == 0L) {
+            stats.firstTimestampNs = timestamp
+            stats.lastTimestampNs = timestamp
+        } else if (timestamp > stats.lastTimestampNs) {
+            val interval = timestamp - stats.lastTimestampNs
+            stats.monotonicIntervals += 1
+            stats.intervalSumNs += interval
+            stats.minIntervalNs = minOf(stats.minIntervalNs, interval)
+            stats.maxIntervalNs = maxOf(stats.maxIntervalNs, interval)
+            val requestedPeriodNs = (requestedPeriodsUs[event.sensor.type] ?: 5_000).toLong() * 1_000L
+            if (interval > requestedPeriodNs * 3L) stats.largeGapCount += 1
+            stats.lastTimestampNs = timestamp
+        } else {
+            stats.outOfOrderCount += 1
+        }
+        stats.sampleCount += 1
 
         val isAccelerometer = type.startsWith("accelerometer")
         val isUncalibrated = type.endsWith("uncalibrated")
-        sessionWriter.appendImuSample(
-            sensorType = type,
-            sensorId = "${event.sensor.vendor}:${event.sensor.name}:${event.sensor.version}",
-            timestampNs = event.timestamp,
-            accuracy = event.accuracy,
-            x = event.values[0],
-            y = event.values[1],
-            z = event.values[2],
-            unit = if (isAccelerometer) "m/s^2" else "rad/s",
-            biasX = if (isUncalibrated && event.values.size >= 6) event.values[3] else null,
-            biasY = if (isUncalibrated && event.values.size >= 6) event.values[4] else null,
-            biasZ = if (isUncalibrated && event.values.size >= 6) event.values[5] else null
-        )
+        try {
+            sessionWriter.appendImuSample(
+                sensorType = type,
+                sensorId = "${event.sensor.vendor}:${event.sensor.name}:${event.sensor.version}",
+                timestampNs = timestamp,
+                accuracy = event.accuracy,
+                x = event.values[0],
+                y = event.values[1],
+                z = event.values[2],
+                unit = if (isAccelerometer) "m/s^2" else "rad/s",
+                biasX = if (isUncalibrated && event.values.size >= 6) event.values[3] else null,
+                biasY = if (isUncalibrated && event.values.size >= 6) event.values[4] else null,
+                biasZ = if (isUncalibrated && event.values.size >= 6) event.values[5] else null
+            )
+        } catch (failure: Exception) {
+            onRecorderError("IMU sample write failed for $type: ${failure.javaClass.simpleName}: ${failure.message}")
+        }
     }
 
     override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {
@@ -175,19 +234,33 @@ class AndroidSensorRecorder(
         registeredSensors.forEach { (type, sensor) ->
             val key = sensorTypeName(type)
             val stats = rateStats[type]
-            val measuredRate = if (stats != null && stats.count > 1 && stats.lastTimestampNs > stats.firstTimestampNs) {
-                (stats.count - 1).toDouble() * 1_000_000_000.0 /
-                    (stats.lastTimestampNs - stats.firstTimestampNs).toDouble()
+            val elapsedNs = if (stats != null && stats.lastTimestampNs > stats.firstTimestampNs) {
+                stats.lastTimestampNs - stats.firstTimestampNs
+            } else 0L
+            val measuredRate = if (stats != null && stats.monotonicIntervals > 0 && elapsedNs > 0L) {
+                stats.monotonicIntervals.toDouble() * 1_000_000_000.0 / elapsedNs.toDouble()
+            } else null
+            val meanInterval = if (stats != null && stats.monotonicIntervals > 0) {
+                stats.intervalSumNs.toDouble() / stats.monotonicIntervals.toDouble()
             } else null
             sessionWriter.updateSensorStatus(
                 key,
                 available = true,
-                reason = if ((stats?.count ?: 0L) > 0L) null else "registered but no samples delivered",
+                reason = if ((stats?.sampleCount ?: 0L) > 0L) null else "registered but no samples delivered",
                 name = sensor.name,
                 vendor = sensor.vendor,
                 version = sensor.version,
                 minDelayUs = sensor.minDelay,
+                requestedSamplingPeriodUs = requestedPeriodsUs[type],
                 measuredRateHz = measuredRate,
+                sampleCount = stats?.sampleCount,
+                firstTimestampNs = stats?.firstTimestampNs?.takeIf { it >= 0L },
+                lastTimestampNs = stats?.lastTimestampNs?.takeIf { it >= 0L },
+                meanIntervalNs = meanInterval,
+                minIntervalNs = stats?.minIntervalNs?.takeIf { it != Long.MAX_VALUE },
+                maxIntervalNs = stats?.maxIntervalNs?.takeIf { it > 0L },
+                largeGapCount = stats?.largeGapCount,
+                outOfOrderCount = stats?.outOfOrderCount,
                 timestampSource = "SensorEvent.timestamp (elapsed realtime since boot)"
             )
         }
@@ -195,6 +268,7 @@ class AndroidSensorRecorder(
         workerHandler = null
         registeredSensors.clear()
         rateStats.clear()
+        requestedPeriodsUs.clear()
         sessionWriter.flushImuStream()
     }
 

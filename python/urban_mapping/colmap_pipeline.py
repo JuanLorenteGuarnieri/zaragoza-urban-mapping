@@ -14,7 +14,8 @@ from typing import Sequence
 def build_colmap_plan(
     image_dir: Path, workspace: Path, *, camera_model: str = "OPENCV",
     single_camera: bool = True, matching: str = "sequential", dense: bool = False,
-    use_gpu: bool = True,
+    use_gpu: bool = True, camera_params: str | None = None,
+    refine_calibration: bool = True,
 ) -> list[list[str]]:
     candidate = image_dir.expanduser().absolute()
     if candidate.is_symlink():
@@ -37,12 +38,26 @@ def build_colmap_plan(
     sparse = root / "sparse"
     dense_root = root / "dense"
     gpu = "1" if use_gpu else "0"
+    feature_command = [
+        "colmap", "feature_extractor", "--database_path", str(database), "--image_path", str(images),
+        "--ImageReader.camera_model", camera_model, "--ImageReader.single_camera", "1" if single_camera else "0",
+        "--FeatureExtraction.use_gpu", gpu,
+    ]
+    if camera_params:
+        feature_command.extend(["--ImageReader.camera_params", camera_params])
+    mapper_command = [
+        "colmap", "mapper", "--database_path", str(database), "--image_path", str(images), "--output_path", str(sparse)
+    ]
+    if not refine_calibration:
+        mapper_command.extend([
+            "--Mapper.ba_refine_focal_length", "0",
+            "--Mapper.ba_refine_principal_point", "0",
+            "--Mapper.ba_refine_extra_params", "0",
+        ])
     commands = [
-        ["colmap", "feature_extractor", "--database_path", str(database), "--image_path", str(images),
-         "--ImageReader.camera_model", camera_model, "--ImageReader.single_camera", "1" if single_camera else "0",
-         "--SiftExtraction.use_gpu", gpu],
-        ["colmap", f"{matching}_matcher", "--database_path", str(database), "--SiftMatching.use_gpu", gpu],
-        ["colmap", "mapper", "--database_path", str(database), "--image_path", str(images), "--output_path", str(sparse)],
+        feature_command,
+        ["colmap", f"{matching}_matcher", "--database_path", str(database), "--FeatureMatching.use_gpu", gpu],
+        mapper_command,
     ]
     if dense:
         commands.extend([
@@ -67,6 +82,12 @@ def run_colmap_plan(commands: Sequence[Sequence[str]], *, executable: str = "col
         command = list(original)
         if command[0] == "colmap":
             command[0] = resolved or executable
+        # COLMAP expects the mapper output directory to exist before it runs;
+        # create any declared --output_path so the planner stays self-contained.
+        if "--output_path" in command:
+            idx = command.index("--output_path")
+            if idx + 1 < len(command):
+                Path(command[idx + 1]).mkdir(parents=True, exist_ok=True)
         results.append({"command": command, "status": "planned"})
         if dry_run:
             continue

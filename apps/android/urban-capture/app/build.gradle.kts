@@ -11,8 +11,8 @@ android {
         applicationId = "org.urbanzaragoza.capture"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.6.0-dev"
+        versionCode = 2
+        versionName = "0.8.0"
     }
 
     buildTypes {

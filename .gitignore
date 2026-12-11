@@ -22,10 +22,12 @@ Thumbs.db
 
 # Generated datasets and sessions (never commit raw captures by default)
 data/raw/
+data/incoming/
 data/derived/
 data/third_party/
 data/releases/
 data/exports/
+calibration_inputs/
 *.ucp/
 *.las
 *.laz
@@ -37,6 +39,9 @@ data/exports/
 *.exr
 *.mp4
 *.mkv
+*.jpg
+*.jpeg
+*.png
 
 # Python
 __pycache__/

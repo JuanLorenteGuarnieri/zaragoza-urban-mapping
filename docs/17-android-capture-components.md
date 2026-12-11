@@ -11,16 +11,22 @@ The Android app now wires a foreground-only offline capture session through
 3. Accelerometer/gyroscope callbacks are recorded before camera acquisition.
 4. GPS-provider locations are recorded when precise-location permission and the
    GPS provider are available. GNSS is optional; its absence is explicit.
-5. Camera2 preview is opened with a JPEG still output. A manual button captures
-   full-resolution keyframes; the first eight advertised JPEG sizes are tried
-   from largest to smallest if a preview/JPEG combination is rejected.
-6. On stop, camera callbacks and JPEG writes are drained, sensor streams are
-   stopped, UCP metadata is finalized and package hashes are verified.
-7. The UCP session can be exported through Android's Storage Access Framework.
+5. Camera2 preview + manual JPEG keyframes are configured together with an
+   optional YUV_420_888 tracking output. The app searches supported stream
+   combinations and falls back to JPEG-only capture if the HAL rejects the
+   concurrent outputs.
+6. The YUV callback converts frames to NV21 and places them in a bounded queue
+   for JPEG encoding and UCP persistence. The initial target is 10 FPS at a
+   640×480-class size, subject to device support and actual delivered cadence.
+7. On stop, camera callbacks and image writes are drained, tracking counters
+   are persisted, sensor streams are stopped, UCP metadata is finalized and
+   package hashes are verified.
+8. The UCP session can be exported through Android's Storage Access Framework;
+   export is disabled while a capture lifecycle transition or recording is active.
 
-This is a manual still-capture app. It does **not** record a continuous image
-stream, run optical flow, estimate camera motion, or select keyframes
-automatically. Do not treat it as a VIO/SLAM capture application yet.
+The tracking output is a **raw image sequence**, not optical flow, feature
+tracking, camera-motion estimation or automatic keyframe selection. Do not
+treat it as a VIO/SLAM capture application yet.
 
 ## Device profile
 
@@ -77,8 +83,11 @@ drift experiment establishes a defensible mapping.
   1280 × 960 where available.
 - The JPEG pixels are stored in sensor-native orientation with
   `jpeg_orientation_degrees=0`; sensor orientation is stored separately.
-- Exposure time, ISO, focus distance and capture-result availability are
-  included in the frame index.
+- Exposure time, ISO, focus distance, focal length, autofocus/auto-exposure
+  states, crop region and capture-result availability are included in the frame index.
+- The image index keeps high-resolution keyframes separate from low-resolution
+  `tracking` frames, and is sorted by native Camera2 exposure timestamp before
+  finalization.
 - A single still capture is in flight at a time. Capture is refused below a
   128 MiB internal-storage reserve. The 512 MiB preflight requirement is only a
   start threshold, not a guarantee of how many frames fit.
@@ -88,16 +97,22 @@ that the device maintains a stable throughput or thermal envelope at any size.
 
 ## IMU recorder
 
-`AndroidSensorRecorder` subscribes to calibrated and uncalibrated
-accelerometer/gyroscope variants at `SENSOR_DELAY_FASTEST` where the default
-sensor is exposed and registration succeeds. It preserves:
+`AndroidSensorRecorder` subscribes to available calibrated and uncalibrated
+accelerometer/gyroscope variants using an explicit sampling period. The current
+policy requests no faster than 5,000 µs (200 Hz target ceiling) and never uses
+`SENSOR_DELAY_FASTEST`/0 µs. The app manifest declares
+`HIGH_SAMPLING_RATE_SENSORS` as a normal permission. It preserves:
 
 - `SensorEvent.timestamp` in nanoseconds;
 - raw axes and native Android units (m/s² for accelerometer, rad/s for gyro);
 - per-sample accuracy status;
 - the three bias estimates for uncalibrated streams;
-- the hardware name/vendor/version, minimum delay and measured average delivery
-  rate in `sensor_status.json`.
+- hardware name/vendor/version, hardware minimum delay, requested sampling
+  period, measured delivery rate, sample count, timestamp span, interval
+  statistics, large gaps and out-of-order counts in `sensor_status.json`.
+
+The requested sampling interval is a hint, not a guarantee of sustained rate.
+The Vivo profile advertises 5,000 µs; a real session must measure actual rates.
 
 At least one accelerometer and one gyroscope stream (calibrated or
 uncalibrated) must register successfully. Advertised `min_delay_us` is not a
@@ -159,7 +174,9 @@ The output is at
 adb install -r .\app\build\outputs\apk\debug\app-debug.apk
 ```
 
-APK compilation has been verified, but device-level behaviour — Camera2 stream
-combinations, permission behaviour, GNSS fixes, sustained event rates or
-thermal stability — still requires a physical-device regression run on the
-Vivo against the latest source state.
+This environment has no configured Android SDK, so the v0.8.0 Android
+application source has not been rebuilt into an APK here. The pure Kotlin core
+harness is tested, but Android API compilation and device-level behaviour —
+Camera2 stream combinations, permission behaviour, GNSS fixes, sustained event
+rates or thermal stability — require a local Android SDK build and a physical
+Vivo regression run.

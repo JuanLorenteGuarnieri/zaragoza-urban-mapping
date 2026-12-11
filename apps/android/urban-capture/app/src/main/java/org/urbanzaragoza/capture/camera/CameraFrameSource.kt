@@ -2,6 +2,8 @@ package org.urbanzaragoza.capture.camera
 
 import android.content.Context
 import android.graphics.ImageFormat
+import android.graphics.Rect
+import android.graphics.YuvImage
 import android.hardware.camera2.CameraAccessException
 import android.hardware.camera2.CameraCaptureSession
 import android.hardware.camera2.CameraCharacteristics
@@ -18,12 +20,14 @@ import android.os.HandlerThread
 import android.os.SystemClock
 import android.os.StatFs
 import android.util.Size
+import android.util.Range
 import android.graphics.SurfaceTexture
 import android.view.Surface
 import android.view.TextureView
 import org.urbanzaragoza.capture.ucp.UcpSessionWriter
 import org.urbanzaragoza.capture.time.CameraTimestampPolicy
 import java.nio.ByteBuffer
+import java.io.ByteArrayOutputStream
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.ExecutorService
@@ -31,6 +35,7 @@ import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.atomic.AtomicLong
 
 /** Camera2 still-capture source that stores full-resolution JPEG keyframes in UCP. */
 class Camera2StillCaptureSource(
@@ -43,13 +48,22 @@ class Camera2StillCaptureSource(
 ) {
     companion object {
         private const val MIN_FREE_CAPTURE_BYTES = 128L * 1024L * 1024L
+        private const val TARGET_TRACKING_FPS = 10
+        private const val TRACKING_JPEG_QUALITY = 78
+        private const val MAX_PENDING_TRACKING_FRAMES = 3
+        private const val MAX_TRACKING_IMAGE_SIDE = 960
     }
 
     data class CaptureMetadata(
         val sensorTimestampNs: Long,
         val exposureTimeNs: Long?,
         val iso: Int?,
-        val focusDistanceDiopters: Float?
+        val focusDistanceDiopters: Float?,
+        val focalLengthMm: Float?,
+        val autofocusMode: Int?,
+        val autofocusState: Int?,
+        val autoExposureState: Int?,
+        val cropRegion: IntArray?
     )
 
     private data class PendingJpeg(
@@ -60,6 +74,14 @@ class Camera2StillCaptureSource(
         val callbackElapsedRealtimeNs: Long
     )
 
+    private data class PendingTrackingFrame(
+        val timestampNs: Long,
+        val width: Int,
+        val height: Int,
+        val nv21: ByteArray,
+        val callbackElapsedRealtimeNs: Long
+    )
+
     private val cameraManager = context.getSystemService(Context.CAMERA_SERVICE) as CameraManager
     private val writeExecutor: ExecutorService = Executors.newSingleThreadExecutor { runnable ->
         Thread(runnable, "UrbanCaptureImageWriter")
@@ -67,14 +89,24 @@ class Camera2StillCaptureSource(
     private val captureResults = ConcurrentHashMap<Long, CaptureMetadata>()
     private val captureInProgress = AtomicBoolean(false)
     private val savedFrames = AtomicInteger(0)
+    private val pendingTrackingFrames = AtomicInteger(0)
+    private val savedTrackingFrames = AtomicInteger(0)
+    private val droppedTrackingFrames = AtomicLong(0L)
+    private val throttledTrackingFrames = AtomicLong(0L)
+    private var lastTrackingTimestampNs = 0L
 
     private var cameraThread: HandlerThread? = null
     private var cameraHandler: Handler? = null
     private var cameraDevice: CameraDevice? = null
     private var captureSession: CameraCaptureSession? = null
     private var imageReader: ImageReader? = null
+    private var trackingReader: ImageReader? = null
     private var previewSurface: Surface? = null
     private var stillSize: Size? = null
+    private var trackingSize: Size? = null
+    private var trackingFpsRange: Range<Int>? = null
+    private var trackingConfigured = false
+    private var trackingUnavailableReason: String? = null
     private var sensorOrientationDegrees = 0
     private var timestampSource = "unknown"
     @Volatile private var opened = false
@@ -178,64 +210,111 @@ class Camera2StillCaptureSource(
 
         val device = cameraDevice ?: throw IllegalStateException("Camera callback completed without a device")
         val configuredPreviewSurface = previewSurface ?: throw IllegalStateException("Preview surface is unavailable")
+        val yuvSizes = streamMap.getOutputSizes(ImageFormat.YUV_420_888)?.toList().orEmpty()
+        val candidateTrackingSize = yuvSizes
+            .filter { it.width <= MAX_TRACKING_IMAGE_SIDE && it.height <= MAX_TRACKING_IMAGE_SIDE }
+            .minByOrNull { kotlin.math.abs(it.width - 640) + kotlin.math.abs(it.height - 480) }
+        val supportedFpsRanges = characteristics.get(CameraCharacteristics.CONTROL_AE_AVAILABLE_TARGET_FPS_RANGES)
+            ?.toList().orEmpty()
+        val candidateFpsRange = supportedFpsRanges.firstOrNull {
+            it.lower == TARGET_TRACKING_FPS && it.upper == TARGET_TRACKING_FPS
+        } ?: supportedFpsRanges
+            .filter { it.lower <= TARGET_TRACKING_FPS && it.upper >= TARGET_TRACKING_FPS }
+            .minByOrNull { it.upper - it.lower }
+
+        if (candidateTrackingSize == null) {
+            trackingUnavailableReason = "Camera2 does not advertise a YUV_420_888 output at or below ${MAX_TRACKING_IMAGE_SIDE}px"
+        } else if (candidateFpsRange == null) {
+            trackingUnavailableReason = "Camera2 does not advertise an AE FPS range containing ${TARGET_TRACKING_FPS} FPS"
+        }
+
         var lastConfigurationFailure: Exception? = null
         var configured = false
-        for (candidate in jpegCandidates) {
-            val reader = ImageReader.newInstance(candidate.width, candidate.height, ImageFormat.JPEG, 3)
-            imageReader = reader
-            reader.setOnImageAvailableListener({ source -> onImageAvailable(source) }, cameraHandler)
-            val configuredLatch = CountDownLatch(1)
-            var configureFailure: Exception? = null
-            try {
-                device.createCaptureSession(
-                    listOf(configuredPreviewSurface, reader.surface),
-                    object : CameraCaptureSession.StateCallback() {
-                        override fun onConfigured(session: CameraCaptureSession) {
-                            captureSession = session
-                            try {
-                                val previewRequest = device.createCaptureRequest(CameraDevice.TEMPLATE_PREVIEW).apply {
-                                    addTarget(configuredPreviewSurface)
-                                    set(CaptureRequest.CONTROL_AF_MODE, CaptureRequest.CONTROL_AF_MODE_CONTINUOUS_PICTURE)
-                                    set(CaptureRequest.CONTROL_AE_MODE, CaptureRequest.CONTROL_AE_MODE_ON)
-                                }
-                                session.setRepeatingRequest(previewRequest.build(), null, cameraHandler)
-                            } catch (failure: Exception) {
-                                configureFailure = failure
-                                captureSession = null
-                                runCatching { session.close() }
-                            }
-                            configuredLatch.countDown()
-                        }
 
-                        override fun onConfigureFailed(session: CameraCaptureSession) {
-                            configureFailure = IllegalStateException(
-                                "Camera2 rejected preview ${previewSize.width}x${previewSize.height} plus " +
-                                    "JPEG ${candidate.width}x${candidate.height}"
-                            )
-                            session.close()
-                            configuredLatch.countDown()
-                        }
-                    },
-                    cameraHandler
+        // First search all supported JPEG sizes for one that can coexist with
+        // the low-resolution tracking output. Only if none works do we retry
+        // JPEG-only, so a high-resolution combination failure does not disable
+        // tracking when a smaller still output would support it.
+        if (candidateTrackingSize != null && candidateFpsRange != null) {
+            for (candidate in jpegCandidates) {
+                val trackingReaderCandidate = ImageReader.newInstance(
+                    candidateTrackingSize.width,
+                    candidateTrackingSize.height,
+                    ImageFormat.YUV_420_888,
+                    MAX_PENDING_TRACKING_FRAMES + 1
                 )
-            } catch (failure: Exception) {
-                configureFailure = failure
-                configuredLatch.countDown()
+                trackingReaderCandidate.setOnImageAvailableListener(
+                    { source -> onTrackingImageAvailable(source) }, cameraHandler
+                )
+                val jpegReaderCandidate = ImageReader.newInstance(candidate.width, candidate.height, ImageFormat.JPEG, 3)
+                jpegReaderCandidate.setOnImageAvailableListener({ source -> onImageAvailable(source) }, cameraHandler)
+                imageReader = jpegReaderCandidate
+                trackingReader = trackingReaderCandidate
+                val failure = try {
+                    configureCaptureSession(
+                        device = device,
+                        preview = configuredPreviewSurface,
+                        jpegReader = jpegReaderCandidate,
+                        trackingReader = trackingReaderCandidate,
+                        trackingFpsRange = candidateFpsRange,
+                        timeoutSeconds = timeoutSeconds
+                    )
+                } catch (exception: Exception) {
+                    cleanupOpenFailure()
+                    throw exception
+                }
+                if (failure == null) {
+                    stillSize = candidate
+                    trackingSize = candidateTrackingSize
+                    trackingFpsRange = candidateFpsRange
+                    trackingConfigured = true
+                    configured = true
+                    break
+                }
+                lastConfigurationFailure = failure
+                runCatching { jpegReaderCandidate.setOnImageAvailableListener(null, null) }
+                runCatching { jpegReaderCandidate.close() }
+                runCatching { trackingReaderCandidate.setOnImageAvailableListener(null, null) }
+                runCatching { trackingReaderCandidate.close() }
+                imageReader = null
+                trackingReader = null
+                captureSession = null
             }
-            if (!configuredLatch.await(timeoutSeconds, TimeUnit.SECONDS)) {
-                cleanupOpenFailure()
-                throw IllegalStateException("Timed out waiting for Camera2 capture session configuration")
+        }
+
+        // Manual high-resolution keyframes remain available even when
+        // simultaneous YUV tracking is unsupported by the camera HAL.
+        if (!configured) {
+            for (candidate in jpegCandidates) {
+                val jpegReaderCandidate = ImageReader.newInstance(candidate.width, candidate.height, ImageFormat.JPEG, 3)
+                jpegReaderCandidate.setOnImageAvailableListener({ source -> onImageAvailable(source) }, cameraHandler)
+                imageReader = jpegReaderCandidate
+                val failure = try {
+                    configureCaptureSession(
+                        device = device,
+                        preview = configuredPreviewSurface,
+                        jpegReader = jpegReaderCandidate,
+                        trackingReader = null,
+                        trackingFpsRange = null,
+                        timeoutSeconds = timeoutSeconds
+                    )
+                } catch (exception: Exception) {
+                    cleanupOpenFailure()
+                    throw exception
+                }
+                if (failure == null) {
+                    stillSize = candidate
+                    configured = true
+                    trackingUnavailableReason = trackingUnavailableReason
+                        ?: "Camera2 could not configure concurrent preview + YUV + JPEG outputs"
+                    break
+                }
+                lastConfigurationFailure = failure
+                runCatching { jpegReaderCandidate.setOnImageAvailableListener(null, null) }
+                runCatching { jpegReaderCandidate.close() }
+                imageReader = null
+                captureSession = null
             }
-            if (configureFailure == null && captureSession != null) {
-                stillSize = candidate
-                configured = true
-                break
-            }
-            lastConfigurationFailure = configureFailure ?: IllegalStateException("Camera2 returned no configured session")
-            runCatching { reader.setOnImageAvailableListener(null, null) }
-            runCatching { reader.close() }
-            imageReader = null
-            captureSession = null
         }
         if (!configured) {
             cleanupOpenFailure()
@@ -245,8 +324,71 @@ class Camera2StillCaptureSource(
                 lastConfigurationFailure
             )
         }
+        writer.updateProvisionalTrackingStatus(
+            configured = trackingConfigured,
+            reason = if (trackingConfigured) null else trackingUnavailableReason,
+            width = trackingSize?.width,
+            height = trackingSize?.height,
+            requestedFps = if (trackingConfigured) TARGET_TRACKING_FPS else null,
+            droppedFrames = 0L
+        )
         opened = true
     }
+
+    private fun configureCaptureSession(
+        device: CameraDevice,
+        preview: Surface,
+        jpegReader: ImageReader,
+        trackingReader: ImageReader?,
+        trackingFpsRange: Range<Int>?,
+        timeoutSeconds: Long
+    ): Exception? {
+        val latch = CountDownLatch(1)
+        var failure: Exception? = null
+        val outputs = buildList {
+            add(preview)
+            add(jpegReader.surface)
+            trackingReader?.let { add(it.surface) }
+        }
+        try {
+            device.createCaptureSession(outputs, object : CameraCaptureSession.StateCallback() {
+                override fun onConfigured(session: CameraCaptureSession) {
+                    captureSession = session
+                    try {
+                        val request = device.createCaptureRequest(CameraDevice.TEMPLATE_PREVIEW).apply {
+                            addTarget(preview)
+                            trackingReader?.let { addTarget(it.surface) }
+                            set(CaptureRequest.CONTROL_AF_MODE, CaptureRequest.CONTROL_AF_MODE_CONTINUOUS_PICTURE)
+                            set(CaptureRequest.CONTROL_AE_MODE, CaptureRequest.CONTROL_AE_MODE_ON)
+                            trackingFpsRange?.let { set(CaptureRequest.CONTROL_AE_TARGET_FPS_RANGE, it) }
+                        }
+                        session.setRepeatingRequest(request.build(), null, cameraHandler)
+                    } catch (exception: Exception) {
+                        failure = exception
+                        captureSession = null
+                        runCatching { session.close() }
+                    }
+                    latch.countDown()
+                }
+
+                override fun onConfigureFailed(session: CameraCaptureSession) {
+                    failure = IllegalStateException("Camera2 rejected output combination: ${outputs.size} surfaces")
+                    session.close()
+                    latch.countDown()
+                }
+            }, cameraHandler)
+        } catch (exception: Exception) {
+            failure = exception
+            latch.countDown()
+        }
+        if (!latch.await(timeoutSeconds, TimeUnit.SECONDS)) {
+            runCatching { captureSession?.close() }
+            captureSession = null
+            throw IllegalStateException("Timed out waiting for Camera2 capture session configuration")
+        }
+        return failure
+    }
+
 
     /** Trigger one full-resolution, sensor-native JPEG keyframe. */
     fun captureKeyframe(): Boolean {
@@ -286,7 +428,14 @@ class Camera2StillCaptureSource(
                                 sensorTimestampNs = timestampNs,
                                 exposureTimeNs = result.get(CaptureResult.SENSOR_EXPOSURE_TIME),
                                 iso = result.get(CaptureResult.SENSOR_SENSITIVITY),
-                                focusDistanceDiopters = result.get(CaptureResult.LENS_FOCUS_DISTANCE)
+                                focusDistanceDiopters = result.get(CaptureResult.LENS_FOCUS_DISTANCE),
+                                focalLengthMm = result.get(CaptureResult.LENS_FOCAL_LENGTH),
+                                autofocusMode = result.get(CaptureResult.CONTROL_AF_MODE),
+                                autofocusState = result.get(CaptureResult.CONTROL_AF_STATE),
+                                autoExposureState = result.get(CaptureResult.CONTROL_AE_STATE),
+                                cropRegion = result.get(CaptureResult.SCALER_CROP_REGION)?.let {
+                                    intArrayOf(it.left, it.top, it.right, it.bottom)
+                                }
                             )
                         }
                     }
@@ -386,7 +535,12 @@ class Camera2StillCaptureSource(
                 captureResultAvailable = metadata != null,
                 exposureTimeNs = metadata?.exposureTimeNs,
                 iso = metadata?.iso,
-                focusDistanceDiopters = metadata?.focusDistanceDiopters
+                focusDistanceDiopters = metadata?.focusDistanceDiopters,
+                focalLengthMm = metadata?.focalLengthMm,
+                autofocusMode = metadata?.autofocusMode,
+                autofocusState = metadata?.autofocusState,
+                autoExposureState = metadata?.autoExposureState,
+                cropRegion = metadata?.cropRegion
             )
             savedFrames.set(number)
             onFrameSaved(number)
@@ -396,6 +550,141 @@ class Camera2StillCaptureSource(
             notifyCaptureError("JPEG was received but could not be committed to UCP: ${failure.message ?: failure.javaClass.simpleName}")
         } finally {
             captureInProgress.set(false)
+        }
+    }
+
+    /**
+     * Store a bounded, low-resolution visual stream. The camera callback only
+     * copies the YUV planes; JPEG encoding and file I/O run on the writer thread.
+     * Frames are intentionally dropped under back-pressure rather than allowing
+     * an unbounded queue to exhaust memory or delay still keyframes.
+     */
+    private fun onTrackingImageAvailable(reader: ImageReader) {
+        val image = try {
+            reader.acquireLatestImage()
+        } catch (failure: Exception) {
+            droppedTrackingFrames.incrementAndGet()
+            return
+        } ?: return
+
+        val pending = try {
+            val timestamp = image.timestamp
+            if (timestamp <= 0L) throw IllegalStateException("YUV image has an invalid Camera2 timestamp")
+            if (lastTrackingTimestampNs > 0L && timestamp - lastTrackingTimestampNs < 100_000_000L) {
+                throttledTrackingFrames.incrementAndGet()
+                return
+            }
+            lastTrackingTimestampNs = timestamp
+            if (pendingTrackingFrames.get() >= MAX_PENDING_TRACKING_FRAMES) {
+                droppedTrackingFrames.incrementAndGet()
+                return
+            }
+            val nv21 = copyYuv420ToNv21(image)
+            pendingTrackingFrames.incrementAndGet()
+            PendingTrackingFrame(
+                timestampNs = timestamp,
+                width = image.width,
+                height = image.height,
+                nv21 = nv21,
+                callbackElapsedRealtimeNs = SystemClock.elapsedRealtimeNanos()
+            )
+        } catch (failure: Exception) {
+            droppedTrackingFrames.incrementAndGet()
+            notifyCaptureError("Tracking frame conversion failed: ${failure.message ?: failure.javaClass.simpleName}")
+            null
+        } finally {
+            image.close()
+        } ?: return
+
+        try {
+            writeExecutor.execute { persistTrackingFrame(pending) }
+        } catch (failure: Exception) {
+            pendingTrackingFrames.decrementAndGet()
+            droppedTrackingFrames.incrementAndGet()
+            notifyCaptureError("Could not queue tracking frame: ${failure.message ?: failure.javaClass.simpleName}")
+        }
+    }
+
+    private fun copyYuv420ToNv21(image: Image): ByteArray {
+        val width = image.width
+        val height = image.height
+        require(width > 0 && height > 0 && width % 2 == 0 && height % 2 == 0) {
+            "YUV_420_888 requires positive even image dimensions"
+        }
+        require(image.planes.size == 3) { "YUV_420_888 must expose Y, U and V planes" }
+        val ySize = width * height
+        val chromaSize = (width / 2) * (height / 2)
+        val output = ByteArray(ySize + 2 * chromaSize)
+        copyPlane(image.planes[0], width, height, output, 0, 1)
+        val uPlane = image.planes[1]
+        val vPlane = image.planes[2]
+        val uBuffer = uPlane.buffer.duplicate()
+        val vBuffer = vPlane.buffer.duplicate()
+        val uBase = uBuffer.position()
+        val vBase = vBuffer.position()
+        var destination = ySize
+        for (row in 0 until height / 2) {
+            for (column in 0 until width / 2) {
+                val vIndex = vBase + row * vPlane.rowStride + column * vPlane.pixelStride
+                val uIndex = uBase + row * uPlane.rowStride + column * uPlane.pixelStride
+                output[destination++] = vBuffer.get(vIndex)
+                output[destination++] = uBuffer.get(uIndex)
+            }
+        }
+        return output
+    }
+
+    private fun copyPlane(
+        plane: Image.Plane,
+        width: Int,
+        height: Int,
+        output: ByteArray,
+        outputOffset: Int,
+        outputPixelStride: Int
+    ) {
+        val buffer = plane.buffer.duplicate()
+        val base = buffer.position()
+        for (row in 0 until height) {
+            for (column in 0 until width) {
+                val sourceIndex = base + row * plane.rowStride + column * plane.pixelStride
+                val destinationIndex = outputOffset + (row * width + column) * outputPixelStride
+                output[destinationIndex] = buffer.get(sourceIndex)
+            }
+        }
+    }
+
+    private fun persistTrackingFrame(pending: PendingTrackingFrame) {
+        try {
+            if (StatFs(context.filesDir.absolutePath).availableBytes < MIN_FREE_CAPTURE_BYTES) {
+                droppedTrackingFrames.incrementAndGet()
+                return
+            }
+            val output = ByteArrayOutputStream()
+            val image = YuvImage(pending.nv21, ImageFormat.NV21, pending.width, pending.height, null)
+            check(image.compressToJpeg(Rect(0, 0, pending.width, pending.height), TRACKING_JPEG_QUALITY, output)) {
+                "YuvImage refused to compress the tracking frame"
+            }
+            val number = savedTrackingFrames.get() + 1
+            writer.appendFrame(
+                relativePath = "frames/tracking/frame_${number.toString().padStart(6, '0')}.jpg",
+                cameraTimestampNs = pending.timestampNs,
+                imageCallbackElapsedRealtimeNs = pending.callbackElapsedRealtimeNs,
+                bytes = output.toByteArray(),
+                width = pending.width,
+                height = pending.height,
+                kind = "tracking",
+                cameraId = cameraId,
+                cameraTimestampSource = timestampSource,
+                sensorOrientationDegrees = sensorOrientationDegrees,
+                jpegOrientationDegrees = 0,
+                captureResultAvailable = false
+            )
+            savedTrackingFrames.set(number)
+        } catch (failure: Exception) {
+            droppedTrackingFrames.incrementAndGet()
+            notifyCaptureError("Tracking frame was dropped: ${failure.message ?: failure.javaClass.simpleName}")
+        } finally {
+            pendingTrackingFrames.decrementAndGet()
         }
     }
 
@@ -436,13 +725,31 @@ class Camera2StillCaptureSource(
         runCatching { imageReader?.setOnImageAvailableListener(null, null) }
         runCatching { imageReader?.close() }
         imageReader = null
+        runCatching { trackingReader?.setOnImageAvailableListener(null, null) }
+        runCatching { trackingReader?.close() }
+        trackingReader = null
         runCatching { previewSurface?.release() }
         previewSurface = null
         writeExecutor.shutdown()
         val writesDrained = writeExecutor.awaitTermination(timeoutSeconds, TimeUnit.SECONDS)
         if (!writesDrained) {
             writeExecutor.shutdownNow()
-            closeFailure = closeFailure ?: "Timed out waiting for JPEG writes to finish"
+            closeFailure = closeFailure ?: "Timed out waiting for image writes to finish"
+        }
+        // Persist tracking counters only after every accepted YUV frame has
+        // either been committed or counted as dropped.
+        runCatching {
+            writer.updateProvisionalTrackingStatus(
+                configured = trackingConfigured,
+                reason = if (trackingConfigured) null else trackingUnavailableReason,
+                width = trackingSize?.width,
+                height = trackingSize?.height,
+                requestedFps = if (trackingConfigured) TARGET_TRACKING_FPS else null,
+                droppedFrames = droppedTrackingFrames.get(),
+                throttledFrames = throttledTrackingFrames.get()
+            )
+        }.onFailure { failure ->
+            closeFailure = closeFailure ?: "Could not persist tracking status: ${failure.message}"
         }
         cameraThread?.quitSafely()
         cameraThread?.join()
@@ -459,6 +766,17 @@ class Camera2StillCaptureSource(
 
     fun selectedStillSize(): Size? = stillSize
 
+    fun trackingStatus(): Map<String, Any?> = mapOf(
+        "configured" to trackingConfigured,
+        "width" to trackingSize?.width,
+        "height" to trackingSize?.height,
+        "requested_fps" to if (trackingConfigured) TARGET_TRACKING_FPS else null,
+        "saved_frames" to savedTrackingFrames.get(),
+        "dropped_frames" to droppedTrackingFrames.get(),
+        "throttled_frames" to throttledTrackingFrames.get(),
+        "reason" to trackingUnavailableReason
+    )
+
     fun timestampSourceName(): String = timestampSource
 
     private fun notifyCaptureError(message: String) {
@@ -466,8 +784,12 @@ class Camera2StillCaptureSource(
     }
 
     private fun cleanupOpenFailure() {
+        runCatching { imageReader?.setOnImageAvailableListener(null, null) }
         runCatching { imageReader?.close() }
         imageReader = null
+        runCatching { trackingReader?.setOnImageAvailableListener(null, null) }
+        runCatching { trackingReader?.close() }
+        trackingReader = null
         runCatching { previewSurface?.release() }
         previewSurface = null
         runCatching { cameraDevice?.close() }

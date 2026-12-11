@@ -1,0 +1,12 @@
+{
+  "schema_version": "0.2.0",
+  "configured": false,
+  "status": "unavailable",
+  "reason": "Tracking is not configured in the static example package",
+  "width": null,
+  "height": null,
+  "requested_fps": null,
+  "recorded_frame_count": 0,
+  "dropped_frame_count": 0,
+  "throttled_frame_count": 0
+}

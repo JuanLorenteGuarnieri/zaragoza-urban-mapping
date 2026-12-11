@@ -1,42 +1,63 @@
-# UrbanCapture Android module — 0.7.0 development
+# UrbanCapture Android module — 0.8.0 development
 
-Build without Android Studio using Gradle 8.13 and Android SDK 35 (min SDK 26,
-Java/Kotlin 17):
+UrbanCapture is an offline Android recorder for UCP 0.2.0. It records full-size
+manual JPEG keyframes, an optional low-resolution Camera2 YUV tracking stream,
+IMU and GNSS observations. It does not yet run optical flow, automatic keyframe
+selection or VIO/SLAM on the phone.
+
+## Build and install
+
+Build with Gradle 8.13, Android SDK 35 and Java/Kotlin 17 (or open this folder in
+Android Studio):
 
 ```powershell
 $env:ANDROID_HOME = "C:\Android\sdk"
 Set-Content local.properties "sdk.dir=C:/Android/sdk"
-C:\Android\gradle-8.13\bin\gradle.bat assembleDebug --no-daemon
+.\gradlew.bat assembleDebug --no-daemon
+adb install -r .\app\build\outputs\apk\debug\app-debug.apk
 ```
 
-Alternatively open this directory in Android Studio. The module targets compile
-SDK 35, min SDK 26, and Java/Kotlin 17.
+The app has `versionName=0.8.0` and declares
+`android.permission.HIGH_SAMPLING_RATE_SENSORS` in the merged app manifest.
+This is a normal permission; Android grants it at install time. UrbanCapture
+currently requests an explicit IMU period of at least 5,000 microseconds (a
+200 Hz target ceiling), never `SENSOR_DELAY_FASTEST` (0 microseconds). On the
+provided Vivo V2109 profile, accelerometer and gyroscope advertise a 5,000 µs
+minimum interval. The requested interval is recorded separately from the
+observed event rate; Android treats it as a hint, not a sustained-rate promise.
 
-Permission note: if starting a capture session fails with
-`HIGH_SAMPLING_RATE_SENSORS` missing, grant it in Android Settings → Apps →
-UrbanCapture → Permissions, or add it to `AndroidManifest.xml` and rebuild.
+If the old message about a sampling rate of **0 microseconds** appears after
+installing this source version, verify that the installed APK is actually
+version 0.8.0 and inspect the merged manifest for
+`android.permission.HIGH_SAMPLING_RATE_SENSORS`. Rebuild/reinstall the APK; do
+not try to grant a normal permission from the runtime permission dialog.
 
-## Implemented capture workflow
+## Capture implementation
 
 - `device/DeviceProfileProbe.kt`: inventories Camera2 IDs, hardware levels,
   timestamp source, focal lengths, advertised JPEG/YUV/RAW sizes, FPS ranges,
   exposure/sensitivity ranges and Android sensors.
 - `MainActivity.kt`: foreground-only UI for profile generation, start/stop,
-  manual keyframe capture, interrupted-session recovery and ZIP export through
-  the Storage Access Framework.
+  manual keyframe capture, interrupted-session recovery and verified ZIP export.
+  Export is disabled while recording or transitioning; the session directory is
+  pinned while the Storage Access Framework picker is open.
 - `backend/AndroidCaptureBackend.kt`: preflight and lifecycle integration for
   Camera2, IMU, GNSS and UCP.
-- `camera/CameraFrameSource.kt`: Camera2 preview plus manual JPEG still capture;
-  stream-size fallback, capture-result/image pairing, storage reserve, persisted
-  frame indexing and orderly capture draining.
-- `sensors/SensorRecorder.kt`: records calibrated and uncalibrated accelerometer
-  and gyroscope streams at the fastest requested rate, preserving native
-  timestamps, values, units, accuracy and uncalibrated bias estimates.
+- `camera/CameraFrameSource.kt`: preview + manual JPEG keyframes and a best-effort
+  simultaneous YUV_420_888 tracking stream. It tries a 640×480-class output at
+  10 FPS where supported, bounds the pending queue, converts YUV to NV21 and
+  stores compressed tracking JPEGs separately. If the camera HAL cannot
+  configure preview + JPEG + YUV simultaneously, manual JPEG capture remains
+  available and the fallback reason is written to `tracking/tracking_status.json`.
+- `sensors/SensorRecorder.kt`: records calibrated and uncalibrated
+  accelerometer/gyroscope streams with explicit sampling periods and native
+  timestamps. The package records requested periods, delivered sample counts,
+  measured rate, intervals, large gaps and out-of-order events.
 - `location/AndroidGnssRecorder.kt`: optional GPS-provider locations with both
   elapsed-realtime and UTC timestamps, accuracy/uncertainty, speed/bearing and
   altitude-reference metadata.
-- `ucp/UcpSessionWriter.kt`: UCP 0.2.0 writer, atomic JPEG/index updates, CSV
-  streams, checksums and explicit camera clock-domain semantics.
+- `ucp/UcpSessionWriter.kt`: UCP 0.2.0 writer, atomic image/index updates, CSV
+  streams, frame metadata, checksums and explicit camera clock-domain semantics.
 - `ucp/UcpSessionRecovery.kt`: recovers a session left in `recording` state as
   `incomplete`, removes abandoned atomic-write temporaries, truncates a partial
   final CSV row, recounts streams and rebuilds checksums without inventing an
@@ -45,29 +66,32 @@ UrbanCapture → Permissions, or add it to `AndroidManifest.xml` and rebuild.
   explicit degraded-sensor consent, ordered stream start/stop and failure
   handling.
 
-## Known limits
+The low-resolution tracking stream is **only a sequence of images**. No feature
+tracking, optical flow, parallax estimation, automatic keyframe selection or
+VIO/SLAM is claimed in this release. The PC analyser derives tracking cadence
+and drop statistics from the package; keyframe selection remains manual.
 
-This app records **manual still keyframes**, not continuous tracking video. It
-does not calculate image blur, overlap or parallax, and does not run VIO/SLAM.
-The supplied Vivo V2109 profile reports `SENSOR_INFO_TIMESTAMP_SOURCE=UNKNOWN`
-for its rear camera, so the Camera2 exposure clock is not assumed to be aligned
-with `SensorEvent.timestamp` or `Location.elapsedRealtimeNanos`.
+## Device-specific constraints
 
-APK compilation has been verified with Gradle 8.13 + Android SDK 35, but
-device-level behaviour — Camera2 stream combinations, permission behaviour,
-GNSS fixes, sustained event rates or thermal stability — still requires a
-physical-device regression run on the Vivo V2109 against the latest source
-state.
+The supplied Vivo V2109 / Android 13 profile reports the rear camera timestamp
+source as `UNKNOWN`. Camera2 exposure timestamps therefore remain a separate
+clock domain from `SensorEvent.timestamp` and `Location.elapsedRealtimeNanos`.
+Callback arrival time is stored for diagnostics, never substituted for exposure
+time. Image-only COLMAP SfM is possible, but camera/IMU temporal fusion remains
+blocked pending a synchronization experiment.
 
-## Build
+Camera2 support for a simultaneous preview + JPEG + YUV stream is a HAL/runtime
+capability, not guaranteed by the advertised individual stream sizes. The app
+falls back to manual JPEG capture if that combination fails. Sustained camera
+rate, dropped frames, sensor cadence, thermal behaviour and GNSS accuracy must
+still be measured on the physical Vivo.
 
-```powershell
-$env:ANDROID_HOME = "C:\Android\sdk"
-Set-Content local.properties "sdk.dir=C:/Android/sdk"
-C:\Android\gradle-8.13\bin\gradle.bat assembleDebug --no-daemon
-adb install -r .\app\build\outputs\apk\debug\app-debug.apk
-```
+## Verification
 
-Use the workflow in [`docs/25-android-field-capture.md`](../../../docs/25-android-field-capture.md)
-for the stationary and walking tests, and import the exported archive on the
-workstation with `python scripts/urban_mapper.py import-session-zip`.
+The JVM-testable Kotlin core is covered by `scripts/run_kotlin_core_tests.sh`.
+The Android application itself must be built with a local Android SDK and then
+installed on the Vivo for device regression; a repository test run does not
+prove the physical Camera2 stream combination or permission behaviour.
+
+See [`docs/25-android-field-capture.md`](../../../docs/25-android-field-capture.md)
+and [`docs/27-v0-8-capture-reliability-and-colmap.md`](../../../docs/27-v0-8-capture-reliability-and-colmap.md).

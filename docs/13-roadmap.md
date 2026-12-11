@@ -37,10 +37,10 @@ The project should advance through small vertical slices. Avoid implementing the
 
 **Note:** The Vivo V2109 profile reports Camera2 timestamp source `unknown`.
 Direct camera/IMU/GNSS temporal fusion remains blocked pending a dedicated
-synchronization experiment. If starting a capture session fails with
-`HIGH_SAMPLING_RATE_SENSORS` permission missing, grant it in Android Settings
-→ Apps → UrbanCapture → Permissions or add it to `AndroidManifest.xml` and
-rebuild.
+synchronization experiment. v0.8.0 fixes the old zero-microsecond request by
+using an explicit IMU interval and declaring
+`android.permission.HIGH_SAMPLING_RATE_SENSORS`; it must still be rebuilt and
+regression-tested on the Vivo device.
 
 ## Phase 3 — Minimum offline capture app
 - [x] Implement a versioned Android UCP writer for images and raw IMU CSV.
@@ -49,10 +49,13 @@ rebuild.
 - [x] Add Camera2 preview/still capture and wire it to the UCP writer.
 - [x] Add GNSS logging and accuracy metadata.
 - [x] Add robust crash recovery and on-device UCP validation.
+- [x] Block live-session export and verify the checksum inventory before ZIP creation.
+- [x] Add optional YUV tracking-image stream with Camera2 JPEG-only fallback.
+- [ ] Add feature tracking, optical flow and automatic keyframe selection.
 - [ ] Add basic map/position/coverage viewer.
-- [x] APK compiles with Gradle 8.13 + Android SDK 35 (app-debug.apk, 937 KB).
+- [ ] Build and device-test the v0.8.0 Android APK with local Android SDK.
 
-**Exit:** a closed UCP can be copied and validated on the workstation without network access. APK ready for installation on Vivo V2109; physical-device regression test pending.
+**Exit:** a closed UCP can be copied and validated on the workstation without network access. Android APK build and Vivo physical-device regression are still pending for this source snapshot.
 
 ## Phase 4 — Trajectory and georeferencing
 - [ ] Implement importer and validation report.

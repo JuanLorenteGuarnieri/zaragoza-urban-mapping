@@ -305,6 +305,57 @@ class UcpSessionAnalysisTests(unittest.TestCase):
         self.assertEqual(report["frames"]["count"], 0)
         self.assertEqual(report["time_alignment"]["status"], "not_evaluated_no_frames")
 
+    def test_tracking_stream_rate_drop_counts_and_keyframe_separation_are_reported(self) -> None:
+        tracking_root = self.root / "frames/tracking"
+        tracking_root.mkdir(parents=True, exist_ok=True)
+        tracking_frames = []
+        for index in range(10):
+            timestamp = 13_000_000_000 + index * 100_000_000
+            name = f"tracking_{index:06d}.jpg"
+            image_path = tracking_root / name
+            image_path.write_bytes(make_jpeg(640, 480))
+            tracking_frames.append({
+                "frame_id": f"tracking_{index:06d}",
+                "relative_path": f"frames/tracking/{name}",
+                "camera_timestamp_ns": timestamp,
+                "camera_timestamp_source": "unknown",
+                "clock_domain": "camera2_unknown:0",
+                "elapsed_realtime_comparable": False,
+                "image_callback_elapsed_realtime_ns": 60_000_000_000 + index * 100_000_000,
+                "timestamp_utc": None,
+                "width": 640, "height": 480,
+                "kind": "tracking", "camera_id": "0",
+                "sensor_orientation_degrees": 90,
+                "jpeg_orientation_degrees": 0,
+                "capture_result_available": False,
+                "sha256": hashlib.sha256(image_path.read_bytes()).hexdigest(),
+            })
+        self.frames.extend(tracking_frames)
+        (self.root / "metadata/frame_index.json").write_text(json.dumps({
+            "schema_version": "0.2.0", "frames": sorted(self.frames, key=lambda item: int(item["camera_timestamp_ns"])),
+        }), encoding="utf-8")
+        (self.root / "tracking").mkdir(exist_ok=True)
+        (self.root / "tracking/tracking_status.json").write_text(json.dumps({
+            "schema_version": "0.2.0", "configured": True, "status": "available", "reason": None,
+            "width": 640, "height": 480, "requested_fps": 10,
+            "recorded_frame_count": 10, "dropped_frame_count": 2, "throttled_frame_count": 3,
+        }), encoding="utf-8")
+        self.manifest["streams"]["frames"]["record_count"] = len(self.frames)
+        self.manifest["streams"]["provisional_tracking"] = {
+            "available": True, "path": "metadata/frame_index.json", "record_count": 10,
+            "unavailable_reason": None, "format": "json-provisional-tracking-frame-index-v0.2.0",
+        }
+        self._write_manifest_and_checksums()
+
+        report = analyze_session(self.root, image_pixel_analysis=False)
+        tracking = report["frames"]["tracking_stream"]
+        self.assertEqual(report["frames"]["kind_counts"]["tracking"], 10)
+        self.assertEqual(report["frames"]["kind_counts"]["keyframe"], 3)
+        self.assertEqual(tracking["requested_fps"], 10)
+        self.assertAlmostEqual(tracking["estimated_rate_hz_from_timestamps"], 10.0, places=5)
+        self.assertAlmostEqual(tracking["drop_fraction_reported"], 2 / 12, places=5)
+        self.assertEqual(tracking["frame_count_indexed"], 10)
+
     def test_text_report_mentions_clock_blocker(self) -> None:
         report = analyze_session(self.root)
         text = render_text_report(report)

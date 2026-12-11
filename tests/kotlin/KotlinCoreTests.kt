@@ -3,6 +3,7 @@ import org.urbanzaragoza.capture.capture.CapturePreflightReport
 import org.urbanzaragoza.capture.capture.CaptureSessionController
 import org.urbanzaragoza.capture.keyframes.KeyframeSelector
 import org.urbanzaragoza.capture.time.CameraTimestampPolicy
+import org.urbanzaragoza.capture.sensors.SensorSamplingPolicy
 
 private class FakeCaptureBackend(
     var preflight: CapturePreflightReport = CapturePreflightReport(
@@ -73,6 +74,15 @@ private fun selectorTests() {
         KeyframeSelector(KeyframeSelector.Config(idealBaselineMetres = 0.1))
     }.isFailure
     check(invalidConfigRejected)
+}
+
+private fun sensorSamplingPolicyTests() {
+    // Vivo V2109 advertises minDelayUs=5,000 (200 Hz): never request 0 us.
+    check(SensorSamplingPolicy.requestedPeriodUs(5_000) == 5_000)
+    check(SensorSamplingPolicy.requestedPeriodUs(10_000) == 10_000)
+    check(SensorSamplingPolicy.requestedPeriodUs(0) == 5_000)
+    check(SensorSamplingPolicy.requestedPeriodUs(-1) == 5_000)
+    check(SensorSamplingPolicy.requestedPeriodUs(2_500) == 5_000)
 }
 
 private fun timestampPolicyTests() {
@@ -160,6 +170,7 @@ private fun controllerTests() {
 
 fun main() {
     selectorTests()
+    sensorSamplingPolicyTests()
     timestampPolicyTests()
     controllerTests()
     println("Kotlin core tests: PASS")
