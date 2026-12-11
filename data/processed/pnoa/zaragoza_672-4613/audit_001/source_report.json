@@ -1,0 +1,188 @@
+{
+  "schema_version": "1.0.0",
+  "asset_id": "pnoa:2023:672-4613:NPC02",
+  "source": {
+    "filename": "PNOA_2023_ARA_672-4613_H30_NPC02.laz",
+    "file_size_bytes": 73441745,
+    "sha256": "2cddbae98997307899ad4a148484e7a924d2c4dc9a24de4aca8782dc28a2c68c",
+    "expected_project_path": "data/third_party/pnoa/PNOA_2023_ARA_672-4613_H30_NPC02.laz",
+    "source_is_immutable": true,
+    "header_inspected": true,
+    "point_records_decoded": false
+  },
+  "pnoa_filename": {
+    "recognized": true,
+    "survey_year_from_filename": 2023,
+    "region_code": "ARA",
+    "tile_x_km_index": 672,
+    "tile_y_km_index": 4613,
+    "utm_zone": 30,
+    "classification_product": "NPC02",
+    "source_filename": "PNOA_2023_ARA_672-4613_H30_NPC02.laz"
+  },
+  "file": {
+    "las_version": "1.4",
+    "point_format_id": 8,
+    "point_record_length_bytes": 38,
+    "point_data_compressed": true,
+    "number_of_vlrs": 3,
+    "number_of_evlrs": 0,
+    "generating_software": "TerraScan",
+    "system_identifier": "AL;",
+    "header_creation_date": "2025-07-04",
+    "point_count": 9084799,
+    "points_by_return": {
+      "1": {
+        "count": 7155047,
+        "percentage": 78.75845134273196
+      },
+      "2": {
+        "count": 1442087,
+        "percentage": 15.873625822651663
+      },
+      "3": {
+        "count": 394945,
+        "percentage": 4.347316875144953
+      },
+      "4": {
+        "count": 81020,
+        "percentage": 0.8918194007374296
+      },
+      "5": {
+        "count": 10697,
+        "percentage": 0.11774613835705117
+      },
+      "6": {
+        "count": 922,
+        "percentage": 0.010148821124165763
+      },
+      "7": {
+        "count": 81,
+        "percentage": 0.0008915992527737818
+      }
+    },
+    "sum_points_by_return": 9084799,
+    "point_count_source": "extended_header",
+    "coordinate_scales": {
+      "x": 0.001,
+      "y": 0.001,
+      "z": 0.001
+    },
+    "coordinate_offsets": {
+      "x": 707000.0,
+      "y": 4613000.0,
+      "z": -0.0
+    },
+    "z_range_m": [
+      217.638,
+      293.057
+    ]
+  },
+  "spatial_reference": {
+    "horizontal": {
+      "status": "parsed_from_lasf_projection_2112",
+      "epsg": 25830,
+      "name": "ETRS89 / UTM zone 30N",
+      "is_compound": false,
+      "axis_count": 2,
+      "axis_names": [
+        "Easting",
+        "Northing"
+      ],
+      "axis_units": [
+        "metre",
+        "metre"
+      ]
+    },
+    "vertical": {
+      "header_encodes_vertical_crs": false,
+      "header_vertical_datum": "not_encoded_in_horizontal_WKT",
+      "pnoa_third_coverage_specification": "orthometric heights; EGM2008-REDNAP",
+      "pnoa_specification_is_external_to_file_header": true
+    }
+  },
+  "extent": {
+    "crs": "EPSG:25830",
+    "bounds_xy_m": [
+      672000.0,
+      4612000.0,
+      672999.9990000001,
+      4612999.999
+    ],
+    "bounds_xyz_m": [
+      672000.0,
+      4612000.0,
+      217.638,
+      672999.9990000001,
+      4612999.999,
+      293.057
+    ],
+    "width_m": 999.9990000000689,
+    "height_m": 999.9989999998361,
+    "area_km2": 0.999998000000905,
+    "geographic": {
+      "crs": "OGC:CRS84",
+      "polygon_lon_lat": [
+        [
+          -0.9347619167919706,
+          41.64119496603107
+        ],
+        [
+          -0.9227623029869508,
+          41.64097865700987
+        ],
+        [
+          -0.9224730430936527,
+          41.64997994143755
+        ],
+        [
+          -0.9344743249664276,
+          41.650196318450256
+        ],
+        [
+          -0.9347619167919706,
+          41.64119496603107
+        ]
+      ],
+      "centroid_lon_lat": [
+        -0.9286178969597504,
+        41.64558762919461
+      ]
+    }
+  },
+  "density": {
+    "mean_from_header_point_count_over_header_xy_extent_points_m2": 9.084817169626117,
+    "pnoa_third_coverage_nominal_minimum_points_m2": 5.0,
+    "comparison": "mean_above_nominal_minimum",
+    "warning": "Tile-wide average only; local density distribution is unknown until point records are decoded."
+  },
+  "classification": {
+    "product_from_filename": "NPC02",
+    "classification_counts_decoded": false,
+    "expected_npc02_core_codes_from_ign_spec": {
+      "1": "Unclassified",
+      "2": "Ground",
+      "3": "Low vegetation",
+      "4": "Medium vegetation",
+      "5": "High vegetation",
+      "6": "Building",
+      "7": "Low point / noise",
+      "12": "Overlap points",
+      "17": "Bridge deck (NPC02 basic-editing addition)"
+    }
+  },
+  "validation": {
+    "header_warnings": [],
+    "return_count_sum_matches_point_count": true,
+    "evlr_directory_inspected": false,
+    "laZ_chunk_stream_validated": false,
+    "point_coordinates_validated": false,
+    "status": "header_audited_only"
+  },
+  "references": {
+    "pnoa_technical_specifications": "https://pnoa.ign.es/pnoa-lidar/especificaciones-tecnicas",
+    "pnoa_download_products": "https://pnoa.ign.es/pnoa-lidar/productos-a-descarga",
+    "pnoa_third_coverage_status": "https://pnoa.ign.es/web/portal/pnoa-lidar/tercera-cobertura",
+    "pnoa_npc_classification_specification": "https://pnoa.ign.es/resources/archivos/EspTec/Especificaciones_Tecnicas_clasificacion_241004-LID3-SPC-LID-00122-IGN_Ed_2.0_NP.pdf"
+  }
+}

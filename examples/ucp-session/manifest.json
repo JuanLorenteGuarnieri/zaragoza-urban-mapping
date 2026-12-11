@@ -1,0 +1,77 @@
+{
+  "schema_version": "0.1.0",
+  "ucp_version": "0.1.0",
+  "session": {
+    "session_id": "c2fbce2b-6e9a-4a46-922d-a4b20f334d85",
+    "status": "incomplete",
+    "created_utc": "2026-01-01T10:00:00Z",
+    "closed_utc": null,
+    "start_monotonic_ns": 1000000000,
+    "end_monotonic_ns": null,
+    "notes": "SYNTHETIC EXAMPLE ONLY; not recorded on a real device."
+  },
+  "device": {
+    "manufacturer": "ExampleManufacturer",
+    "model": "ExamplePhone",
+    "android_api": 35,
+    "app_version": "0.0.0-example",
+    "build_fingerprint": null,
+    "device_profile_id": "example-device-profile"
+  },
+  "time_model": {
+    "primary_clock_domain": "example_elapsed_realtime",
+    "utc_mapping_available": false,
+    "mapping_method": null,
+    "estimated_offset_ns": null,
+    "estimated_drift_ppm": null,
+    "uncertainty_ns": null
+  },
+  "coordinate_reference": {
+    "gnss_source_crs": "WGS84 geographic; verify receiver convention",
+    "project_horizontal_epsg": 25830,
+    "height_reference": "unknown; do not fuse heights until resolved",
+    "vertical_transform_applied": false,
+    "vertical_transform_id": null
+  },
+  "streams": {
+    "frames": {
+      "available": false,
+      "path": null,
+      "record_count": 0,
+      "unavailable_reason": "synthetic example",
+      "format": null
+    },
+    "imu": {
+      "available": false,
+      "path": null,
+      "record_count": 0,
+      "unavailable_reason": "synthetic example",
+      "format": null
+    },
+    "gnss": {
+      "available": false,
+      "path": null,
+      "record_count": 0,
+      "unavailable_reason": "synthetic example",
+      "format": null
+    },
+    "provisional_tracking": {
+      "available": false,
+      "path": null,
+      "record_count": 0,
+      "unavailable_reason": "not implemented",
+      "format": null
+    }
+  },
+  "calibration": {
+    "camera_intrinsics": null,
+    "camera_imu_extrinsics": null,
+    "imu_calibration": null
+  },
+  "reference_map": null,
+  "integrity": {
+    "algorithm": "SHA-256",
+    "checksum_file": "checksums.sha256",
+    "verified": null
+  }
+}

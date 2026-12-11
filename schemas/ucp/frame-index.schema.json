@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/urban-zaragoza/schemas/ucp/frame-index.schema.json",
+  "title": "UCP frame index",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "frames"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.1.0"
+    },
+    "frames": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "frame_id",
+          "relative_path",
+          "timestamp_monotonic_ns",
+          "clock_domain",
+          "width",
+          "height",
+          "kind",
+          "sha256"
+        ],
+        "properties": {
+          "frame_id": {
+            "type": "string"
+          },
+          "relative_path": {
+            "type": "string"
+          },
+          "timestamp_monotonic_ns": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "timestamp_utc": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "clock_domain": {
+            "type": "string"
+          },
+          "width": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "height": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "kind": {
+            "enum": [
+              "tracking",
+              "keyframe",
+              "tracking_and_keyframe"
+            ]
+          },
+          "camera_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "exposure_time_ns": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "iso": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "focus_distance_diopters": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-fA-F0-9]{64}$"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

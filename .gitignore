@@ -1,0 +1,51 @@
+# Build products
+build/
+cmake-build-*/
+.gradle/
+local.properties
+.externalNativeBuild/
+.cxx/
+*.o
+*.obj
+*.a
+*.so
+*.dll
+*.exe
+*.class
+
+# IDE/editor
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Generated datasets and sessions (never commit raw captures by default)
+data/raw/
+data/derived/
+data/third_party/
+data/releases/
+data/exports/
+*.ucp/
+*.las
+*.laz
+*.ply
+*.pcd
+*.e57
+*.glb
+*.gltf
+*.exr
+*.mp4
+*.mkv
+
+# Python
+__pycache__/
+.pytest_cache/
+.venv/
+venv/
+*.py[cod]
+
+# Logs and temporary files
+*.log
+*.tmp
+*.bak

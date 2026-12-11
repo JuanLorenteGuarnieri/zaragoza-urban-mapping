@@ -1,0 +1,27 @@
+{
+  "project_id": "REPLACE_WITH_UUID",
+  "project_crs": {
+    "horizontal_epsg": 25830,
+    "vertical_datum": "REPLACE_WITH_VERIFIED_VERTICAL_DATUM",
+    "coordinate_units": "metre"
+  },
+  "local_frame": {
+    "name": "zaragoza_local_enu",
+    "origin_easting_m": null,
+    "origin_northing_m": null,
+    "origin_height_m": null,
+    "height_reference": null
+  },
+  "tile_scheme": {
+    "scheme_id": "utm-grid-100m-dev",
+    "tile_size_m": 100,
+    "grid_origin_easting_m": null,
+    "grid_origin_northing_m": null
+  },
+  "processing": {
+    "max_concurrent_gpu_jobs": 1,
+    "gpu_memory_budget_mb": 6500,
+    "write_intermediates": true,
+    "preserve_raw_inputs": true
+  }
+}

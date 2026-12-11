@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PNOA LAS/LAZ tile source audit",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "asset_id",
+    "source",
+    "pnoa_filename",
+    "file",
+    "spatial_reference",
+    "extent",
+    "density",
+    "classification",
+    "validation",
+    "references"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string"
+    },
+    "asset_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "filename",
+        "file_size_bytes",
+        "expected_project_path",
+        "source_is_immutable",
+        "header_inspected",
+        "point_records_decoded"
+      ],
+      "properties": {
+        "filename": {
+          "type": "string"
+        },
+        "file_size_bytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "expected_project_path": {
+          "type": "string"
+        },
+        "source_is_immutable": {
+          "const": true
+        },
+        "header_inspected": {
+          "const": true
+        },
+        "point_records_decoded": {
+          "const": false
+        }
+      },
+      "additionalProperties": true
+    },
+    "pnoa_filename": {
+      "type": "object"
+    },
+    "file": {
+      "type": "object",
+      "required": [
+        "las_version",
+        "point_format_id",
+        "point_record_length_bytes",
+        "point_data_compressed",
+        "point_count",
+        "points_by_return",
+        "header_creation_date"
+      ],
+      "properties": {
+        "las_version": {
+          "type": "string"
+        },
+        "point_format_id": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "point_record_length_bytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "point_data_compressed": {
+          "type": "boolean"
+        },
+        "point_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "points_by_return": {
+          "type": "object",
+          "patternProperties": {
+            "^[1-9][0-9]*$": {
+              "type": "object"
+            }
+          },
+          "additionalProperties": false
+        },
+        "header_creation_date": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        }
+      },
+      "additionalProperties": true
+    },
+    "spatial_reference": {
+      "type": "object"
+    },
+    "extent": {
+      "type": "object"
+    },
+    "density": {
+      "type": "object"
+    },
+    "classification": {
+      "type": "object"
+    },
+    "validation": {
+      "type": "object"
+    },
+    "references": {
+      "type": "object"
+    }
+  },
+  "additionalProperties": true
+}

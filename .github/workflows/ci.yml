@@ -1,0 +1,47 @@
+name: project-ci
+on:
+  push:
+  pull_request:
+
+jobs:
+  cpp:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PROJ development library
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libproj-dev
+      - name: Configure CMake
+        run: cmake -S . -B build -DURBAN_BUILD_TESTS=ON -DCMAKE_BUILD_TYPE=Release
+      - name: Build C++ core
+        run: cmake --build build --parallel
+      - name: Run C++ tests
+        run: ctest --test-dir build --output-on-failure
+
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Python test dependencies
+        run: python -m pip install -r requirements-dev.txt
+      - name: Validate JSON and schemas
+        run: python scripts/validate_project.py
+      - name: Run workstation tests
+        run: python -m unittest discover -s tests/python -v
+      - name: Check CLI help and auxiliary tools
+        run: |
+          python scripts/urban_mapper.py --help
+          python scripts/pnoa_inventory.py --help
+          python scripts/inspect_pnoa_inventory.py --help
+          python scripts/inspect_las_header.py --help
+          python scripts/process_pnoa.py --help
+          python scripts/process_laz_tile.py --help
+          python scripts/process_laz_tile.py inspect --help
+          python scripts/process_laz_tile.py decode --help
+          python scripts/run_colmap.py --help
+          python scripts/map_delta.py --help
+          python -m py_compile scripts/blender/prepare_game_asset.py

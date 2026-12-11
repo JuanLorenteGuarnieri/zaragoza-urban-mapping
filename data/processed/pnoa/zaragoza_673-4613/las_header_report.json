@@ -1,0 +1,107 @@
+{
+  "file": "/mnt/data/PNOA_2023_ARA_673-4613_H30_NPC02.laz",
+  "file_size_bytes": 78829482,
+  "signature": "LASF",
+  "version": "1.4",
+  "file_source_id": 0,
+  "global_encoding": 17,
+  "system_identifier": "AL;",
+  "generating_software": "TerraScan",
+  "creation_day_of_year": 185,
+  "creation_year": 2025,
+  "header_size_bytes": 375,
+  "point_data_offset_bytes": 2293,
+  "number_of_vlrs": 3,
+  "point_format_id": 8,
+  "point_data_compressed_flag": true,
+  "point_record_length_bytes": 38,
+  "point_count": 9457739,
+  "point_count_source": "extended_header",
+  "points_by_return": {
+    "1": 7269726,
+    "2": 1670922,
+    "3": 425360,
+    "4": 80317,
+    "5": 10479,
+    "6": 884,
+    "7": 51
+  },
+  "start_of_first_evlr_bytes": 0,
+  "number_of_evlrs": 0,
+  "coordinate_scales": {
+    "x": 0.001,
+    "y": 0.001,
+    "z": 0.001
+  },
+  "coordinate_offsets": {
+    "x": 707000.0,
+    "y": 4613000.0,
+    "z": -0.0
+  },
+  "bounds": {
+    "min": {
+      "x": 673000.0,
+      "y": 4612000.0,
+      "z": 213.6
+    },
+    "max": {
+      "x": 673999.9990000001,
+      "y": 4612999.999,
+      "z": 281.422
+    }
+  },
+  "vlrs": [
+    {
+      "index": 0,
+      "reserved": 0,
+      "user_id": "LASF_Projection",
+      "record_id": 34735,
+      "record_length": 16,
+      "description": ""
+    },
+    {
+      "index": 1,
+      "reserved": 0,
+      "user_id": "LASF_Projection",
+      "record_id": 2112,
+      "record_length": 1694,
+      "description": ""
+    },
+    {
+      "index": 2,
+      "reserved": 0,
+      "user_id": "laszip encoded",
+      "record_id": 22204,
+      "record_length": 46,
+      "description": "LASzip DLL 3.4 r3 (191111)"
+    }
+  ],
+  "crs_related_vlrs": [
+    {
+      "index": 0,
+      "reserved": 0,
+      "user_id": "LASF_Projection",
+      "record_id": 34735,
+      "record_length": 16,
+      "description": "",
+      "record_type": "GeoKeyDirectoryTag",
+      "contains_geotiff_crs_keys": true
+    },
+    {
+      "index": 1,
+      "reserved": 0,
+      "user_id": "LASF_Projection",
+      "record_id": 2112,
+      "record_length": 1694,
+      "description": "",
+      "record_type": "WKT",
+      "text_preview": "PROJCRS[\"ETRS89 / UTM zone 30N\",BASEGEOGCRS[\"ETRS89\",ENSEMBLE[\"European Terrestrial Reference System 1989 ensemble\", MEMBER[\"European Terrestrial Reference Frame 1989\", ID[\"EPSG\",1178]], MEMBER[\"European Terrestrial Reference Frame 1990\", ID[\"EPSG\",1179]], MEMBER[\"European Terrestrial Reference Frame 1991\", ID[\"EPSG\",1180]], MEMBER[\"European Terrestrial Reference Frame 1992\", ID[\"EPSG\",1181]], MEMBER[\"European Terrestrial Reference Frame 1993\", ID[\"EPSG\",1182]], MEMBER[\"European Terrestrial Reference Frame 1994\", ID[\"EPSG\",1183]], MEMBER[\"European Terrestrial Reference Frame 1996\", ID[\"EPSG\",1184]], MEMBER[\"European Terrestrial Reference Frame 1997\", ID[\"EPSG\",1185]], MEMBER[\"European Terrestrial Reference Frame 2000\", ID[\"EPSG\",1186]], MEMBER[\"European Terrestrial Reference Frame 2005\", ID[\"EPSG\",1204]], MEMBER[\"European Terrestrial Reference Frame 2014\", ID[\"EPSG\",1206]], ELLIPSOID[\"GRS 1980\",6378137,298.2572221,LENGTHUNIT[\"metre\",1,ID[\"EPSG\",9001]],ID[\"EPSG\",7019]], ENSEMBLEACCURACY[0.1],ID[\"EPSG\",6258]],ID[\"EPSG\",4258]],CONVERSION[\"UTM zone 30N\",METHOD[\"Transverse Mercator\",ID[\"EPSG\",9807]],PARAMETER[\"Latitude of natural origin\",0,ANGLEUNIT[\"degree\",0.0174532925199433,ID[\"EPSG\",9102]]],PARAMETER[\"Longitude of natural origin\",-3,ANGLEUNIT[\"degree\",0.0174532925199433,ID[\"EPSG\",9102]]],PARAMETER[\"Scale factor at natural origin\",0.9996,SCALEUNIT[\"unity\",1,ID[\"EPSG\",9201]]],PARAMETER[\"False easting\",500000,LENGTHUNIT[\"metre\",1,ID[\"EPSG\",9001]]],PARAMETER[\"False northing\",0,LENGTHUNIT[\"metre\",1,ID[\"EPSG\",9001]]],ID[\"EPSG\",16030]],CS[Cartesian,2,ID[\"EPSG\",4400]],AXIS[\"Easting (E)\",east],AXIS[\"Northing (N)\",north],LENGTHUNIT[\"metre\",1,ID[\"EPSG\",9001]],ID[\"EPSG\",25830]]",
+      "contains_wkt_text": true
+    }
+  ],
+  "crs_interpretation": "not_performed",
+  "vertical_datum": "unknown",
+  "evlr_directory_inspected": false,
+  "point_records_decoded": false,
+  "warnings": []
+}

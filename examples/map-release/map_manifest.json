@@ -1,0 +1,30 @@
+{
+  "schema_version": "0.1.0",
+  "project_id": "4e4b7f1e-df1f-48ec-96af-7b6dcf23a882",
+  "release_id": "d1a7d56d-6d10-468d-b480-4c0a26a5b401",
+  "version": "0.1.0-synthetic",
+  "created_utc": "2026-12-11T00:00:00Z",
+  "description": "Synthetic map release manifest example; contains no real Zaragoza geometry.",
+  "crs": {
+    "horizontal_epsg": 25830,
+    "vertical_datum": "unknown",
+    "units": "metre"
+  },
+  "tile_scheme": {
+    "scheme_id": "utm30n-100m-dev-v1",
+    "tile_size_m": 100.0,
+    "grid_origin": {
+      "easting_m": 500000.0,
+      "northing_m": 4600000.0
+    },
+    "level_semantics": "level 0 uses 100 m; each higher level halves tile width and height",
+    "boundary_rule": "floor; an exact grid boundary belongs to the tile on its positive side"
+  },
+  "minimum_reader_version": "0.1.0",
+  "tiles": [],
+  "integrity": {
+    "algorithm": "SHA-256",
+    "checksum_file": "checksums.sha256",
+    "verified": false
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "schema_version": "0.1.0",
+  "sensors": {
+    "accelerometer": { "available": false, "reason": "synthetic example" },
+    "gyroscope": { "available": false, "reason": "synthetic example" },
+    "gnss": { "available": false, "reason": "synthetic example" },
+    "camera": { "available": false, "reason": "synthetic example" }
+  }
+}

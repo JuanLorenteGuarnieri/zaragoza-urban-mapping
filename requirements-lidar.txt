@@ -1,0 +1,8 @@
+# Optional dependencies for chunked decoding of real LAS/LAZ point records.
+# Install separately from requirements-dev.txt:
+#   python -m pip install -r requirements-lidar.txt
+laspy[lazrs]>=2.6.1,<3
+numpy>=1.26,<3
+rasterio>=1.3,<2
+pyproj>=3.6,<4
+matplotlib>=3.8,<4

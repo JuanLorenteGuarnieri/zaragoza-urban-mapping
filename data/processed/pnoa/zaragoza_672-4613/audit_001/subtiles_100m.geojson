@@ -1,0 +1,4612 @@
+{
+  "type": "FeatureCollection",
+  "name": "pnoa:2023:672-4613:NPC02_subtiles_100m",
+  "metadata": {
+    "coordinate_operation": "EPSG:25830 to OGC:CRS84 via pyproj",
+    "source_extent_only": true,
+    "source_points_decoded": false,
+    "tile_size_m": 100.0
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672000_Y4.612e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 0,
+        "grid_col_west_to_east": 0,
+        "bounds_xy_m": [
+          672000.0,
+          4612000.0,
+          672100.0,
+          4612100.0
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.9347619167919706,
+              41.64119496603107
+            ],
+            [
+              -0.9335619483116872,
+              41.64117339143514
+            ],
+            [
+              -0.933533178311214,
+              41.6420735276088
+            ],
+            [
+              -0.9347331634691076,
+              41.6420951028828
+            ],
+            [
+              -0.9347619167919706,
+              41.64119496603107
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672100_Y4.612e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 0,
+        "grid_col_west_to_east": 1,
+        "bounds_xy_m": [
+          672100.0,
+          4612000.0,
+          672200.0,
+          4612100.0
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.9335619483116872,
+              41.64117339143514
+            ],
+            [
+              -0.9323619811404564,
+              41.64115180432179
+            ],
+            [
+              -0.9323331944624413,
+              41.642051939817
+            ],
+            [
+              -0.933533178311214,
+              41.6420735276088
+            ],
+            [
+              -0.9335619483116872,
+              41.64117339143514
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672200_Y4.612e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 0,
+        "grid_col_west_to_east": 2,
+        "bounds_xy_m": [
+          672200.0,
+          4612000.0,
+          672300.0,
+          4612100.0
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.9323619811404564,
+              41.64115180432179
+            ],
+            [
+              -0.9311620152790349,
+              41.64113020469106
+            ],
+            [
+              -0.9311332119235464,
+              41.642030339507414
+            ],
+            [
+              -0.9323331944624413,
+              41.642051939817
+            ],
+            [
+              -0.9323619811404564,
+              41.64115180432179
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672300_Y4.612e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 0,
+        "grid_col_west_to_east": 3,
+        "bounds_xy_m": [
+          672300.0,
+          4612000.0,
+          672400.0,
+          4612100.0
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.9311620152790349,
+              41.64113020469106
+            ],
+            [
+              -0.9299620507281804,
+              41.641108592543006
+            ],
+            [
+              -0.9299332306952877,
+              41.642008726680125
+            ],
+            [
+              -0.9311332119235464,
+              41.642030339507414
+            ],
+            [
+              -0.9311620152790349,
+              41.64113020469106
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672400_Y4.612e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 0,
+        "grid_col_west_to_east": 4,
+        "bounds_xy_m": [
+          672400.0,
+          4612000.0,
+          672500.0,
+          4612100.0
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.9299620507281804,
+              41.641108592543006
+            ],
+            [
+              -0.9287620874886511,
+              41.64108696787767
+            ],
+            [
+              -0.9287332507784225,
+              41.641987101335154
+            ],
+            [
+              -0.9299332306952877,
+              41.642008726680125
+            ],
+            [
+              -0.9299620507281804,
+              41.641108592543006
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672500_Y4.612e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 0,
+        "grid_col_west_to_east": 5,
+        "bounds_xy_m": [
+          672500.0,
+          4612000.0,
+          672600.0,
+          4612100.0
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.9287620874886511,
+              41.64108696787767
+            ],
+            [
+              -0.927562125561204,
+              41.64106533069507
+            ],
+            [
+              -0.9275332721737083,
+              41.64196546347254
+            ],
+            [
+              -0.9287332507784225,
+              41.641987101335154
+            ],
+            [
+              -0.9287620874886511,
+              41.64108696787767
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672600_Y4.612e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 0,
+        "grid_col_west_to_east": 6,
+        "bounds_xy_m": [
+          672600.0,
+          4612000.0,
+          672700.0,
+          4612100.0
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.927562125561204,
+              41.64106533069507
+            ],
+            [
+              -0.9263621649465968,
+              41.64104368099526
+            ],
+            [
+              -0.9263332948819036,
+              41.6419438130923
+            ],
+            [
+              -0.9275332721737083,
+              41.64196546347254
+            ],
+            [
+              -0.927562125561204,
+              41.64106533069507
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672700_Y4.612e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 0,
+        "grid_col_west_to_east": 7,
+        "bounds_xy_m": [
+          672700.0,
+          4612000.0,
+          672800.0,
+          4612100.0
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.9263621649465968,
+              41.64104368099526
+            ],
+            [
+              -0.9251622056455874,
+              41.64102201877827
+            ],
+            [
+              -0.925133318903765,
+              41.64192215019449
+            ],
+            [
+              -0.9263332948819036,
+              41.6419438130923
+            ],
+            [
+              -0.9263621649465968,
+              41.64104368099526
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672800_Y4.612e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 0,
+        "grid_col_west_to_east": 8,
+        "bounds_xy_m": [
+          672800.0,
+          4612000.0,
+          672900.0,
+          4612100.0
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.9251622056455874,
+              41.64102201877827
+            ],
+            [
+              -0.9239622476589334,
+              41.64100034404416
+            ],
+            [
+              -0.9239333442400511,
+              41.64190047477917
+            ],
+            [
+              -0.925133318903765,
+              41.64192215019449
+            ],
+            [
+              -0.9251622056455874,
+              41.64102201877827
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672900_Y4.612e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 0,
+        "grid_col_west_to_east": 9,
+        "bounds_xy_m": [
+          672900.0,
+          4612000.0,
+          672999.9990000001,
+          4612100.0
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.9239622476589334,
+              41.64100034404416
+            ],
+            [
+              -0.9227623029869508,
+              41.64097865700987
+            ],
+            [
+              -0.9227333828912446,
+              41.64187878706329
+            ],
+            [
+              -0.9239333442400511,
+              41.64190047477917
+            ],
+            [
+              -0.9239622476589334,
+              41.64100034404416
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672000_Y4.6121e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 1,
+        "grid_col_west_to_east": 0,
+        "bounds_xy_m": [
+          672000.0,
+          4612100.0,
+          672100.0,
+          4612200.0
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.9347331634691076,
+              41.6420951028828
+            ],
+            [
+              -0.933533178311214,
+              41.6420735276088
+            ],
+            [
+              -0.9335044070016201,
+              41.642973663624744
+            ],
+            [
+              -0.9347044088378818,
+              41.642995239576834
+            ],
+            [
+              -0.9347331634691076,
+              41.6420951028828
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672100_Y4.6121e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 1,
+        "grid_col_west_to_east": 1,
+        "bounds_xy_m": [
+          672100.0,
+          4612100.0,
+          672200.0,
+          4612200.0
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.933533178311214,
+              41.6420735276088
+            ],
+            [
+              -0.9323331944624413,
+              41.642051939817
+            ],
+            [
+              -0.9323044064745479,
+              41.642952075154454
+            ],
+            [
+              -0.9335044070016201,
+              41.642973663624744
+            ],
+            [
+              -0.933533178311214,
+              41.6420735276088
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672200_Y4.6121e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 1,
+        "grid_col_west_to_east": 2,
+        "bounds_xy_m": [
+          672200.0,
+          4612100.0,
+          672300.0,
+          4612200.0
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.9323331944624413,
+              41.642051939817
+            ],
+            [
+              -0.9311332119235464,
+              41.642030339507414
+            ],
+            [
+              -0.9311044072574217,
+              41.642930474166015
+            ],
+            [
+              -0.9323044064745479,
+              41.642952075154454
+            ],
+            [
+              -0.9323331944624413,
+              41.642051939817
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672300_Y4.6121e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 1,
+        "grid_col_west_to_east": 3,
+        "bounds_xy_m": [
+          672300.0,
+          4612100.0,
+          672400.0,
+          4612200.0
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.9311332119235464,
+              41.642030339507414
+            ],
+            [
+              -0.9299332306952877,
+              41.642008726680125
+            ],
+            [
+              -0.9299044093510009,
+              41.642908860659475
+            ],
+            [
+              -0.9311044072574217,
+              41.642930474166015
+            ],
+            [
+              -0.9311332119235464,
+              41.642030339507414
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672400_Y4.6121e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 1,
+        "grid_col_west_to_east": 4,
+        "bounds_xy_m": [
+          672400.0,
+          4612100.0,
+          672500.0,
+          4612200.0
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.9299332306952877,
+              41.642008726680125
+            ],
+            [
+              -0.9287332507784225,
+              41.641987101335154
+            ],
+            [
+              -0.9287044127560425,
+              41.64288723463483
+            ],
+            [
+              -0.9299044093510009,
+              41.642908860659475
+            ],
+            [
+              -0.9299332306952877,
+              41.642008726680125
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672500_Y4.6121e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 1,
+        "grid_col_west_to_east": 5,
+        "bounds_xy_m": [
+          672500.0,
+          4612100.0,
+          672600.0,
+          4612200.0
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.9287332507784225,
+              41.641987101335154
+            ],
+            [
+              -0.9275332721737083,
+              41.64196546347254
+            ],
+            [
+              -0.9275044174733043,
+              41.642865596092165
+            ],
+            [
+              -0.9287044127560425,
+              41.64288723463483
+            ],
+            [
+              -0.9287332507784225,
+              41.641987101335154
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672600_Y4.6121e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 1,
+        "grid_col_west_to_east": 6,
+        "bounds_xy_m": [
+          672600.0,
+          4612100.0,
+          672700.0,
+          4612200.0
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.9275332721737083,
+              41.64196546347254
+            ],
+            [
+              -0.9263332948819036,
+              41.6419438130923
+            ],
+            [
+              -0.9263044235035439,
+              41.64284394503149
+            ],
+            [
+              -0.9275044174733043,
+              41.642865596092165
+            ],
+            [
+              -0.9275332721737083,
+              41.64196546347254
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672700_Y4.6121e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 1,
+        "grid_col_west_to_east": 7,
+        "bounds_xy_m": [
+          672700.0,
+          4612100.0,
+          672800.0,
+          4612200.0
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.9263332948819036,
+              41.6419438130923
+            ],
+            [
+              -0.925133318903765,
+              41.64192215019449
+            ],
+            [
+              -0.9251044308475188,
+              41.642822281452865
+            ],
+            [
+              -0.9263044235035439,
+              41.64284394503149
+            ],
+            [
+              -0.9263332948819036,
+              41.6419438130923
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672800_Y4.6121e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 1,
+        "grid_col_west_to_east": 8,
+        "bounds_xy_m": [
+          672800.0,
+          4612100.0,
+          672900.0,
+          4612200.0
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.925133318903765,
+              41.64192215019449
+            ],
+            [
+              -0.9239333442400511,
+              41.64190047477917
+            ],
+            [
+              -0.9239044395059868,
+              41.64280060535631
+            ],
+            [
+              -0.9251044308475188,
+              41.642822281452865
+            ],
+            [
+              -0.925133318903765,
+              41.64192215019449
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672900_Y4.6121e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 1,
+        "grid_col_west_to_east": 9,
+        "bounds_xy_m": [
+          672900.0,
+          4612100.0,
+          672999.9990000001,
+          4612200.0
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.9239333442400511,
+              41.64190047477917
+            ],
+            [
+              -0.9227333828912446,
+              41.64187878706329
+            ],
+            [
+              -0.9227044614795992,
+              41.64277891695881
+            ],
+            [
+              -0.9239044395059868,
+              41.64280060535631
+            ],
+            [
+              -0.9239333442400511,
+              41.64190047477917
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672000_Y4.6122e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 2,
+        "grid_col_west_to_east": 0,
+        "bounds_xy_m": [
+          672000.0,
+          4612200.0,
+          672100.0,
+          4612300.0
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.9347044088378818,
+              41.642995239576834
+            ],
+            [
+              -0.9335044070016201,
+              41.642973663624744
+            ],
+            [
+              -0.9334756343828368,
+              41.64387379948296
+            ],
+            [
+              -0.9346756528982241,
+              41.64389537611316
+            ],
+            [
+              -0.9347044088378818,
+              41.642995239576834
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672100_Y4.6122e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 2,
+        "grid_col_west_to_east": 1,
+        "bounds_xy_m": [
+          672100.0,
+          4612200.0,
+          672200.0,
+          4612300.0
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.9335044070016201,
+              41.642973663624744
+            ],
+            [
+              -0.9323044064745479,
+              41.642952075154454
+            ],
+            [
+              -0.9322756171767068,
+              41.64385221033419
+            ],
+            [
+              -0.9334756343828368,
+              41.64387379948296
+            ],
+            [
+              -0.9335044070016201,
+              41.642973663624744
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672200_Y4.6122e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 2,
+        "grid_col_west_to_east": 2,
+        "bounds_xy_m": [
+          672200.0,
+          4612200.0,
+          672300.0,
+          4612300.0
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.9323044064745479,
+              41.642952075154454
+            ],
+            [
+              -0.9311044072574217,
+              41.642930474166015
+            ],
+            [
+              -0.9310756012805924,
+              41.64383060866685
+            ],
+            [
+              -0.9322756171767068,
+              41.64385221033419
+            ],
+            [
+              -0.9323044064745479,
+              41.642952075154454
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672300_Y4.6122e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 2,
+        "grid_col_west_to_east": 3,
+        "bounds_xy_m": [
+          672300.0,
+          4612200.0,
+          672400.0,
+          4612300.0
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.9311044072574217,
+              41.642930474166015
+            ],
+            [
+              -0.9299044093510009,
+              41.642908860659475
+            ],
+            [
+              -0.9298755866952523,
+              41.643808994481034
+            ],
+            [
+              -0.9310756012805924,
+              41.64383060866685
+            ],
+            [
+              -0.9311044072574217,
+              41.642930474166015
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672400_Y4.6122e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 2,
+        "grid_col_west_to_east": 4,
+        "bounds_xy_m": [
+          672400.0,
+          4612200.0,
+          672500.0,
+          4612300.0
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.9299044093510009,
+              41.642908860659475
+            ],
+            [
+              -0.9287044127560425,
+              41.64288723463483
+            ],
+            [
+              -0.9286755734214425,
+              41.643787367776724
+            ],
+            [
+              -0.9298755866952523,
+              41.643808994481034
+            ],
+            [
+              -0.9299044093510009,
+              41.642908860659475
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672500_Y4.6122e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 2,
+        "grid_col_west_to_east": 5,
+        "bounds_xy_m": [
+          672500.0,
+          4612200.0,
+          672600.0,
+          4612300.0
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.9287044127560425,
+              41.64288723463483
+            ],
+            [
+              -0.9275044174733043,
+              41.642865596092165
+            ],
+            [
+              -0.9274755614599224,
+              41.64376572855398
+            ],
+            [
+              -0.9286755734214425,
+              41.643787367776724
+            ],
+            [
+              -0.9287044127560425,
+              41.64288723463483
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672600_Y4.6122e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 2,
+        "grid_col_west_to_east": 6,
+        "bounds_xy_m": [
+          672600.0,
+          4612200.0,
+          672700.0,
+          4612300.0
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.9275044174733043,
+              41.642865596092165
+            ],
+            [
+              -0.9263044235035439,
+              41.64284394503149
+            ],
+            [
+              -0.926275550811449,
+              41.64374407681285
+            ],
+            [
+              -0.9274755614599224,
+              41.64376572855398
+            ],
+            [
+              -0.9275044174733043,
+              41.642865596092165
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672700_Y4.6122e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 2,
+        "grid_col_west_to_east": 7,
+        "bounds_xy_m": [
+          672700.0,
+          4612200.0,
+          672800.0,
+          4612300.0
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.9263044235035439,
+              41.64284394503149
+            ],
+            [
+              -0.9251044308475188,
+              41.642822281452865
+            ],
+            [
+              -0.9250755414767796,
+              41.643722412553366
+            ],
+            [
+              -0.926275550811449,
+              41.64374407681285
+            ],
+            [
+              -0.9263044235035439,
+              41.64284394503149
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672800_Y4.6122e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 2,
+        "grid_col_west_to_east": 8,
+        "bounds_xy_m": [
+          672800.0,
+          4612200.0,
+          672900.0,
+          4612300.0
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.9251044308475188,
+              41.642822281452865
+            ],
+            [
+              -0.9239044395059868,
+              41.64280060535631
+            ],
+            [
+              -0.9238755334566724,
+              41.64370073577557
+            ],
+            [
+              -0.9250755414767796,
+              41.643722412553366
+            ],
+            [
+              -0.9251044308475188,
+              41.642822281452865
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672900_Y4.6122e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 2,
+        "grid_col_west_to_east": 9,
+        "bounds_xy_m": [
+          672900.0,
+          4612200.0,
+          672999.9990000001,
+          4612300.0
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.9239044395059868,
+              41.64280060535631
+            ],
+            [
+              -0.9227044614795992,
+              41.64277891695881
+            ],
+            [
+              -0.9226755387519443,
+              41.643679046696434
+            ],
+            [
+              -0.9238755334566724,
+              41.64370073577557
+            ],
+            [
+              -0.9239044395059868,
+              41.64280060535631
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672000_Y4.6123e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 3,
+        "grid_col_west_to_east": 0,
+        "bounds_xy_m": [
+          672000.0,
+          4612300.0,
+          672100.0,
+          4612400.0
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.9346756528982241,
+              41.64389537611316
+            ],
+            [
+              -0.9334756343828368,
+              41.64387379948296
+            ],
+            [
+              -0.9334468604547952,
+              41.64477393518347
+            ],
+            [
+              -0.9346468956500664,
+              41.644795512491775
+            ],
+            [
+              -0.9346756528982241,
+              41.64389537611316
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672100_Y4.6123e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 3,
+        "grid_col_west_to_east": 1,
+        "bounds_xy_m": [
+          672100.0,
+          4612300.0,
+          672200.0,
+          4612400.0
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.9334756343828368,
+              41.64387379948296
+            ],
+            [
+              -0.9322756171767068,
+              41.64385221033419
+            ],
+            [
+              -0.9322468265688505,
+              41.64475234535618
+            ],
+            [
+              -0.9334468604547952,
+              41.64477393518347
+            ],
+            [
+              -0.9334756343828368,
+              41.64387379948296
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672200_Y4.6123e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 3,
+        "grid_col_west_to_east": 2,
+        "bounds_xy_m": [
+          672200.0,
+          4612300.0,
+          672300.0,
+          4612400.0
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.9322756171767068,
+              41.64385221033419
+            ],
+            [
+              -0.9310756012805924,
+              41.64383060866685
+            ],
+            [
+              -0.9310467939929902,
+              41.644730743009944
+            ],
+            [
+              -0.9322468265688505,
+              41.64475234535618
+            ],
+            [
+              -0.9322756171767068,
+              41.64385221033419
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672300_Y4.6123e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 3,
+        "grid_col_west_to_east": 3,
+        "bounds_xy_m": [
+          672300.0,
+          4612300.0,
+          672400.0,
+          4612400.0
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.9310756012805924,
+              41.64383060866685
+            ],
+            [
+              -0.9298755866952523,
+              41.643808994481034
+            ],
+            [
+              -0.9298467627279721,
+              41.64470912814481
+            ],
+            [
+              -0.9310467939929902,
+              41.644730743009944
+            ],
+            [
+              -0.9310756012805924,
+              41.64383060866685
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672400_Y4.6123e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 3,
+        "grid_col_west_to_east": 4,
+        "bounds_xy_m": [
+          672400.0,
+          4612300.0,
+          672500.0,
+          4612400.0
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.9298755866952523,
+              41.643808994481034
+            ],
+            [
+              -0.9286755734214425,
+              41.643787367776724
+            ],
+            [
+              -0.9286467327745539,
+              41.64468750076081
+            ],
+            [
+              -0.9298467627279721,
+              41.64470912814481
+            ],
+            [
+              -0.9298755866952523,
+              41.643808994481034
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672500_Y4.6123e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 3,
+        "grid_col_west_to_east": 5,
+        "bounds_xy_m": [
+          672500.0,
+          4612300.0,
+          672600.0,
+          4612400.0
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.9286755734214425,
+              41.643787367776724
+            ],
+            [
+              -0.9274755614599224,
+              41.64376572855398
+            ],
+            [
+              -0.9274467041334938,
+              41.644665860857984
+            ],
+            [
+              -0.9286467327745539,
+              41.64468750076081
+            ],
+            [
+              -0.9286755734214425,
+              41.643787367776724
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672600_Y4.6123e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 3,
+        "grid_col_west_to_east": 6,
+        "bounds_xy_m": [
+          672600.0,
+          4612300.0,
+          672700.0,
+          4612400.0
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.9274755614599224,
+              41.64376572855398
+            ],
+            [
+              -0.926275550811449,
+              41.64374407681285
+            ],
+            [
+              -0.9262466768055492,
+              41.64464420843639
+            ],
+            [
+              -0.9274467041334938,
+              41.644665860857984
+            ],
+            [
+              -0.9274755614599224,
+              41.64376572855398
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672700_Y4.6123e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 3,
+        "grid_col_west_to_east": 7,
+        "bounds_xy_m": [
+          672700.0,
+          4612300.0,
+          672800.0,
+          4612400.0
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.926275550811449,
+              41.64374407681285
+            ],
+            [
+              -0.9250755414767796,
+              41.643722412553366
+            ],
+            [
+              -0.9250466507914777,
+              41.644622543496034
+            ],
+            [
+              -0.9262466768055492,
+              41.64464420843639
+            ],
+            [
+              -0.926275550811449,
+              41.64374407681285
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672800_Y4.6123e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 3,
+        "grid_col_west_to_east": 8,
+        "bounds_xy_m": [
+          672800.0,
+          4612300.0,
+          672900.0,
+          4612400.0
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.9250755414767796,
+              41.643722412553366
+            ],
+            [
+              -0.9238755334566724,
+              41.64370073577557
+            ],
+            [
+              -0.9238466260920373,
+              41.64460086603695
+            ],
+            [
+              -0.9250466507914777,
+              41.644622543496034
+            ],
+            [
+              -0.9250755414767796,
+              41.643722412553366
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672900_Y4.6123e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 3,
+        "grid_col_west_to_east": 9,
+        "bounds_xy_m": [
+          672900.0,
+          4612300.0,
+          672999.9990000001,
+          4612400.0
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.9238755334566724,
+              41.64370073577557
+            ],
+            [
+              -0.9226755387519443,
+              41.643679046696434
+            ],
+            [
+              -0.9226466147082124,
+              41.64457917627619
+            ],
+            [
+              -0.9238466260920373,
+              41.64460086603695
+            ],
+            [
+              -0.9238755334566724,
+              41.64370073577557
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672000_Y4.6124e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 4,
+        "grid_col_west_to_east": 0,
+        "bounds_xy_m": [
+          672000.0,
+          4612400.0,
+          672100.0,
+          4612500.0
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.9346468956500664,
+              41.644795512491775
+            ],
+            [
+              -0.9334468604547952,
+              41.64477393518347
+            ],
+            [
+              -0.933418085217427,
+              41.64567407072624
+            ],
+            [
+              -0.9346181370933399,
+              41.64569564871269
+            ],
+            [
+              -0.9346468956500664,
+              41.644795512491775
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672100_Y4.6124e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 4,
+        "grid_col_west_to_east": 1,
+        "bounds_xy_m": [
+          672100.0,
+          4612400.0,
+          672200.0,
+          4612500.0
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.9334468604547952,
+              41.64477393518347
+            ],
+            [
+              -0.9322468265688505,
+              41.64475234535618
+            ],
+            [
+              -0.9322180346509094,
+              41.64565248022042
+            ],
+            [
+              -0.933418085217427,
+              41.64567407072624
+            ],
+            [
+              -0.9334468604547952,
+              41.64477393518347
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672200_Y4.6124e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 4,
+        "grid_col_west_to_east": 2,
+        "bounds_xy_m": [
+          672200.0,
+          4612400.0,
+          672300.0,
+          4612500.0
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.9322468265688505,
+              41.64475234535618
+            ],
+            [
+              -0.9310467939929902,
+              41.644730743009944
+            ],
+            [
+              -0.9310179853945454,
+              41.64563087719526
+            ],
+            [
+              -0.9322180346509094,
+              41.64565248022042
+            ],
+            [
+              -0.9322468265688505,
+              41.64475234535618
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672300_Y4.6124e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 4,
+        "grid_col_west_to_east": 3,
+        "bounds_xy_m": [
+          672300.0,
+          4612400.0,
+          672400.0,
+          4612500.0
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.9310467939929902,
+              41.644730743009944
+            ],
+            [
+              -0.9298467627279721,
+              41.64470912814481
+            ],
+            [
+              -0.9298179374490916,
+              41.64560926165081
+            ],
+            [
+              -0.9310179853945454,
+              41.64563087719526
+            ],
+            [
+              -0.9310467939929902,
+              41.644730743009944
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672400_Y4.6124e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 4,
+        "grid_col_west_to_east": 4,
+        "bounds_xy_m": [
+          672400.0,
+          4612400.0,
+          672500.0,
+          4612500.0
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.9298467627279721,
+              41.64470912814481
+            ],
+            [
+              -0.9286467327745539,
+              41.64468750076081
+            ],
+            [
+              -0.9286178908153077,
+              41.64558763358709
+            ],
+            [
+              -0.9298179374490916,
+              41.64560926165081
+            ],
+            [
+              -0.9298467627279721,
+              41.64470912814481
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672500_Y4.6124e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 4,
+        "grid_col_west_to_east": 5,
+        "bounds_xy_m": [
+          672500.0,
+          4612400.0,
+          672600.0,
+          4612500.0
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.9286467327745539,
+              41.64468750076081
+            ],
+            [
+              -0.9274467041334938,
+              41.644665860857984
+            ],
+            [
+              -0.9274178454939498,
+              41.645565993004176
+            ],
+            [
+              -0.9286178908153077,
+              41.64558763358709
+            ],
+            [
+              -0.9286467327745539,
+              41.64468750076081
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672600_Y4.6124e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 4,
+        "grid_col_west_to_east": 6,
+        "bounds_xy_m": [
+          672600.0,
+          4612400.0,
+          672700.0,
+          4612500.0
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.9274467041334938,
+              41.644665860857984
+            ],
+            [
+              -0.9262466768055492,
+              41.64464420843639
+            ],
+            [
+              -0.9262178014857761,
+              41.64554433990206
+            ],
+            [
+              -0.9274178454939498,
+              41.645565993004176
+            ],
+            [
+              -0.9274467041334938,
+              41.644665860857984
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672700_Y4.6124e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 4,
+        "grid_col_west_to_east": 7,
+        "bounds_xy_m": [
+          672700.0,
+          4612400.0,
+          672800.0,
+          4612500.0
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.9262466768055492,
+              41.64464420843639
+            ],
+            [
+              -0.9250466507914777,
+              41.644622543496034
+            ],
+            [
+              -0.9250177587915452,
+              41.64552267428082
+            ],
+            [
+              -0.9262178014857761,
+              41.64554433990206
+            ],
+            [
+              -0.9262466768055492,
+              41.64464420843639
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672800_Y4.6124e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 4,
+        "grid_col_west_to_east": 8,
+        "bounds_xy_m": [
+          672800.0,
+          4612400.0,
+          672900.0,
+          4612500.0
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.9250466507914777,
+              41.644622543496034
+            ],
+            [
+              -0.9238466260920373,
+              41.64460086603695
+            ],
+            [
+              -0.9238177174120138,
+              41.645500996140484
+            ],
+            [
+              -0.9250177587915452,
+              41.64552267428082
+            ],
+            [
+              -0.9250466507914777,
+              41.644622543496034
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672900_Y4.6124e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 4,
+        "grid_col_west_to_east": 9,
+        "bounds_xy_m": [
+          672900.0,
+          4612400.0,
+          672999.9990000001,
+          4612500.0
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.9238466260920373,
+              41.64460086603695
+            ],
+            [
+              -0.9226466147082124,
+              41.64457917627619
+            ],
+            [
+              -0.9226176893483344,
+              41.64547930569804
+            ],
+            [
+              -0.9238177174120138,
+              41.645500996140484
+            ],
+            [
+              -0.9238466260920373,
+              41.64460086603695
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672000_Y4.6125e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 5,
+        "grid_col_west_to_east": 0,
+        "bounds_xy_m": [
+          672000.0,
+          4612500.0,
+          672100.0,
+          4612600.0
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.9346181370933399,
+              41.64569564871269
+            ],
+            [
+              -0.933418085217427,
+              41.64567407072624
+            ],
+            [
+              -0.9333893086706637,
+              41.64657420611128
+            ],
+            [
+              -0.9345893772279753,
+              41.64659578477589
+            ],
+            [
+              -0.9346181370933399,
+              41.64569564871269
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672100_Y4.6125e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 5,
+        "grid_col_west_to_east": 1,
+        "bounds_xy_m": [
+          672100.0,
+          4612500.0,
+          672200.0,
+          4612600.0
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.933418085217427,
+              41.64567407072624
+            ],
+            [
+              -0.9322180346509094,
+              41.64565248022042
+            ],
+            [
+              -0.9321892414228156,
+              41.64655261492691
+            ],
+            [
+              -0.9333893086706637,
+              41.64657420611128
+            ],
+            [
+              -0.933418085217427,
+              41.64567407072624
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672200_Y4.6125e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 5,
+        "grid_col_west_to_east": 2,
+        "bounds_xy_m": [
+          672200.0,
+          4612500.0,
+          672300.0,
+          4612600.0
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.9322180346509094,
+              41.64565248022042
+            ],
+            [
+              -0.9310179853945454,
+              41.64563087719526
+            ],
+            [
+              -0.9309891754851889,
+              41.64653101122281
+            ],
+            [
+              -0.9321892414228156,
+              41.64655261492691
+            ],
+            [
+              -0.9322180346509094,
+              41.64565248022042
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672300_Y4.6125e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 5,
+        "grid_col_west_to_east": 3,
+        "bounds_xy_m": [
+          672300.0,
+          4612500.0,
+          672400.0,
+          4612600.0
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.9310179853945454,
+              41.64563087719526
+            ],
+            [
+              -0.9298179374490916,
+              41.64560926165081
+            ],
+            [
+              -0.9297891108585428,
+              41.64650939499903
+            ],
+            [
+              -0.9309891754851889,
+              41.64653101122281
+            ],
+            [
+              -0.9310179853945454,
+              41.64563087719526
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672400_Y4.6125e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 5,
+        "grid_col_west_to_east": 4,
+        "bounds_xy_m": [
+          672400.0,
+          4612500.0,
+          672500.0,
+          4612600.0
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.9298179374490916,
+              41.64560926165081
+            ],
+            [
+              -0.9286178908153077,
+              41.64558763358709
+            ],
+            [
+              -0.928589047543634,
+              41.64648776625559
+            ],
+            [
+              -0.9297891108585428,
+              41.64650939499903
+            ],
+            [
+              -0.9298179374490916,
+              41.64560926165081
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672500_Y4.6125e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 5,
+        "grid_col_west_to_east": 5,
+        "bounds_xy_m": [
+          672500.0,
+          4612500.0,
+          672600.0,
+          4612600.0
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.9286178908153077,
+              41.64558763358709
+            ],
+            [
+              -0.9274178454939498,
+              41.645565993004176
+            ],
+            [
+              -0.9273889855412211,
+              41.64646612499254
+            ],
+            [
+              -0.928589047543634,
+              41.64648776625559
+            ],
+            [
+              -0.9286178908153077,
+              41.64558763358709
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672600_Y4.6125e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 5,
+        "grid_col_west_to_east": 6,
+        "bounds_xy_m": [
+          672600.0,
+          4612500.0,
+          672700.0,
+          4612600.0
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.9274178454939498,
+              41.645565993004176
+            ],
+            [
+              -0.9262178014857761,
+              41.64554433990206
+            ],
+            [
+              -0.9261889248520615,
+              41.64644447120992
+            ],
+            [
+              -0.9273889855412211,
+              41.64646612499254
+            ],
+            [
+              -0.9274178454939498,
+              41.645565993004176
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672700_Y4.6125e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 5,
+        "grid_col_west_to_east": 7,
+        "bounds_xy_m": [
+          672700.0,
+          4612500.0,
+          672800.0,
+          4612600.0
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.9262178014857761,
+              41.64554433990206
+            ],
+            [
+              -0.9250177587915452,
+              41.64552267428082
+            ],
+            [
+              -0.9249888654769126,
+              41.64642280490776
+            ],
+            [
+              -0.9261889248520615,
+              41.64644447120992
+            ],
+            [
+              -0.9262178014857761,
+              41.64554433990206
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672800_Y4.6125e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 5,
+        "grid_col_west_to_east": 8,
+        "bounds_xy_m": [
+          672800.0,
+          4612500.0,
+          672900.0,
+          4612600.0
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.9250177587915452,
+              41.64552267428082
+            ],
+            [
+              -0.9238177174120138,
+              41.645500996140484
+            ],
+            [
+              -0.9237888074165328,
+              41.64640112608611
+            ],
+            [
+              -0.9249888654769126,
+              41.64642280490776
+            ],
+            [
+              -0.9250177587915452,
+              41.64552267428082
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672900_Y4.6125e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 5,
+        "grid_col_west_to_east": 9,
+        "bounds_xy_m": [
+          672900.0,
+          4612500.0,
+          672999.9990000001,
+          4612600.0
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.9238177174120138,
+              41.645500996140484
+            ],
+            [
+              -0.9226176893483344,
+              41.64547930569804
+            ],
+            [
+              -0.9225887626722404,
+              41.64637943496199
+            ],
+            [
+              -0.9237888074165328,
+              41.64640112608611
+            ],
+            [
+              -0.9238177174120138,
+              41.645500996140484
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672000_Y4.6126e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 6,
+        "grid_col_west_to_east": 0,
+        "bounds_xy_m": [
+          672000.0,
+          4612600.0,
+          672100.0,
+          4612700.0
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.9345893772279753,
+              41.64659578477589
+            ],
+            [
+              -0.9333893086706637,
+              41.64657420611128
+            ],
+            [
+              -0.9333605308144356,
+              41.647474341338615
+            ],
+            [
+              -0.9345606160539052,
+              41.64749592068138
+            ],
+            [
+              -0.9345893772279753,
+              41.64659578477589
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672100_Y4.6126e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 6,
+        "grid_col_west_to_east": 1,
+        "bounds_xy_m": [
+          672100.0,
+          4612600.0,
+          672200.0,
+          4612700.0
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.9333893086706637,
+              41.64657420611128
+            ],
+            [
+              -0.9321892414228156,
+              41.64655261492691
+            ],
+            [
+              -0.9321604468844993,
+              41.64745274947566
+            ],
+            [
+              -0.9333605308144356,
+              41.647474341338615
+            ],
+            [
+              -0.9333893086706637,
+              41.64657420611128
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672200_Y4.6126e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 6,
+        "grid_col_west_to_east": 2,
+        "bounds_xy_m": [
+          672200.0,
+          4612600.0,
+          672300.0,
+          4612700.0
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.9321892414228156,
+              41.64655261492691
+            ],
+            [
+              -0.9309891754851889,
+              41.64653101122281
+            ],
+            [
+              -0.9309603642648534,
+              41.64743114509261
+            ],
+            [
+              -0.9321604468844993,
+              41.64745274947566
+            ],
+            [
+              -0.9321892414228156,
+              41.64655261492691
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672300_Y4.6126e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 6,
+        "grid_col_west_to_east": 3,
+        "bounds_xy_m": [
+          672300.0,
+          4612600.0,
+          672400.0,
+          4612700.0
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.9309891754851889,
+              41.64653101122281
+            ],
+            [
+              -0.9297891108585428,
+              41.64650939499903
+            ],
+            [
+              -0.9297602829562565,
+              41.64740952818946
+            ],
+            [
+              -0.9309603642648534,
+              41.64743114509261
+            ],
+            [
+              -0.9309891754851889,
+              41.64653101122281
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672400_Y4.6126e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 6,
+        "grid_col_west_to_east": 4,
+        "bounds_xy_m": [
+          672400.0,
+          4612600.0,
+          672500.0,
+          4612700.0
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.9297891108585428,
+              41.64650939499903
+            ],
+            [
+              -0.928589047543634,
+              41.64648776625559
+            ],
+            [
+              -0.9285602029594657,
+              41.64738789876627
+            ],
+            [
+              -0.9297602829562565,
+              41.64740952818946
+            ],
+            [
+              -0.9297891108585428,
+              41.64650939499903
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672500_Y4.6126e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 6,
+        "grid_col_west_to_east": 5,
+        "bounds_xy_m": [
+          672500.0,
+          4612600.0,
+          672600.0,
+          4612700.0
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.928589047543634,
+              41.64648776625559
+            ],
+            [
+              -0.9273889855412211,
+              41.64646612499254
+            ],
+            [
+              -0.9273601242752386,
+              41.647366256823084
+            ],
+            [
+              -0.9285602029594657,
+              41.64738789876627
+            ],
+            [
+              -0.928589047543634,
+              41.64648776625559
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672600_Y4.6126e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 6,
+        "grid_col_west_to_east": 6,
+        "bounds_xy_m": [
+          672600.0,
+          4612600.0,
+          672700.0,
+          4612700.0
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.9273889855412211,
+              41.64646612499254
+            ],
+            [
+              -0.9261889248520615,
+              41.64644447120992
+            ],
+            [
+              -0.9261600469043348,
+              41.64734460235993
+            ],
+            [
+              -0.9273601242752386,
+              41.647366256823084
+            ],
+            [
+              -0.9273889855412211,
+              41.64646612499254
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672700_Y4.6126e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 6,
+        "grid_col_west_to_east": 7,
+        "bounds_xy_m": [
+          672700.0,
+          4612600.0,
+          672800.0,
+          4612700.0
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.9261889248520615,
+              41.64644447120992
+            ],
+            [
+              -0.9249888654769126,
+              41.64642280490776
+            ],
+            [
+              -0.9249599708475107,
+              41.64732293537685
+            ],
+            [
+              -0.9261600469043348,
+              41.64734460235993
+            ],
+            [
+              -0.9261889248520615,
+              41.64644447120992
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672800_Y4.6126e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 6,
+        "grid_col_west_to_east": 8,
+        "bounds_xy_m": [
+          672800.0,
+          4612600.0,
+          672900.0,
+          4612700.0
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.9249888654769126,
+              41.64642280490776
+            ],
+            [
+              -0.9237888074165328,
+              41.64640112608611
+            ],
+            [
+              -0.9237598961055247,
+              41.647301255873884
+            ],
+            [
+              -0.9249599708475107,
+              41.64732293537685
+            ],
+            [
+              -0.9249888654769126,
+              41.64642280490776
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672900_Y4.6126e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 6,
+        "grid_col_west_to_east": 9,
+        "bounds_xy_m": [
+          672900.0,
+          4612600.0,
+          672999.9990000001,
+          4612700.0
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.9237888074165328,
+              41.64640112608611
+            ],
+            [
+              -0.9225887626722404,
+              41.64637943496199
+            ],
+            [
+              -0.922559834679861,
+              41.647279564068064
+            ],
+            [
+              -0.9237598961055247,
+              41.647301255873884
+            ],
+            [
+              -0.9237888074165328,
+              41.64640112608611
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672000_Y4.6127e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 7,
+        "grid_col_west_to_east": 0,
+        "bounds_xy_m": [
+          672000.0,
+          4612700.0,
+          672100.0,
+          4612800.0
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.9345606160539052,
+              41.64749592068138
+            ],
+            [
+              -0.9333605308144356,
+              41.647474341338615
+            ],
+            [
+              -0.9333317516486755,
+              41.6483744764082
+            ],
+            [
+              -0.9345318535710597,
+              41.64839605642917
+            ],
+            [
+              -0.9345606160539052,
+              41.64749592068138
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672100_Y4.6127e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 7,
+        "grid_col_west_to_east": 1,
+        "bounds_xy_m": [
+          672100.0,
+          4612700.0,
+          672200.0,
+          4612800.0
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.9333605308144356,
+              41.647474341338615
+            ],
+            [
+              -0.9321604468844993,
+              41.64745274947566
+            ],
+            [
+              -0.9321316510358928,
+              41.64835288386667
+            ],
+            [
+              -0.9333317516486755,
+              41.6483744764082
+            ],
+            [
+              -0.9333605308144356,
+              41.647474341338615
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672200_Y4.6127e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 7,
+        "grid_col_west_to_east": 2,
+        "bounds_xy_m": [
+          672200.0,
+          4612700.0,
+          672300.0,
+          4612800.0
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.9321604468844993,
+              41.64745274947566
+            ],
+            [
+              -0.9309603642648534,
+              41.64743114509261
+            ],
+            [
+              -0.9309315517334691,
+              41.648331278804626
+            ],
+            [
+              -0.9321316510358928,
+              41.64835288386667
+            ],
+            [
+              -0.9321604468844993,
+              41.64745274947566
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672300_Y4.6127e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 7,
+        "grid_col_west_to_east": 3,
+        "bounds_xy_m": [
+          672300.0,
+          4612700.0,
+          672400.0,
+          4612800.0
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.9309603642648534,
+              41.64743114509261
+            ],
+            [
+              -0.9297602829562565,
+              41.64740952818946
+            ],
+            [
+              -0.929731453742163,
+              41.64830966122211
+            ],
+            [
+              -0.9309315517334691,
+              41.648331278804626
+            ],
+            [
+              -0.9309603642648534,
+              41.64743114509261
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672400_Y4.6127e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 7,
+        "grid_col_west_to_east": 4,
+        "bounds_xy_m": [
+          672400.0,
+          4612700.0,
+          672500.0,
+          4612800.0
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.9297602829562565,
+              41.64740952818946
+            ],
+            [
+              -0.9285602029594657,
+              41.64738789876627
+            ],
+            [
+              -0.9285313570627325,
+              41.64828803111916
+            ],
+            [
+              -0.929731453742163,
+              41.64830966122211
+            ],
+            [
+              -0.9297602829562565,
+              41.64740952818946
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672500_Y4.6127e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 7,
+        "grid_col_west_to_east": 5,
+        "bounds_xy_m": [
+          672500.0,
+          4612700.0,
+          672600.0,
+          4612800.0
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.9285602029594657,
+              41.64738789876627
+            ],
+            [
+              -0.9273601242752386,
+              41.647366256823084
+            ],
+            [
+              -0.9273312616959347,
+              41.648266388495806
+            ],
+            [
+              -0.9285313570627325,
+              41.64828803111916
+            ],
+            [
+              -0.9285602029594657,
+              41.64738789876627
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672600_Y4.6127e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 7,
+        "grid_col_west_to_east": 6,
+        "bounds_xy_m": [
+          672600.0,
+          4612700.0,
+          672700.0,
+          4612800.0
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.9273601242752386,
+              41.647366256823084
+            ],
+            [
+              -0.9261600469043348,
+              41.64734460235993
+            ],
+            [
+              -0.9261311676425287,
+              41.648244733352094
+            ],
+            [
+              -0.9273312616959347,
+              41.648266388495806
+            ],
+            [
+              -0.9273601242752386,
+              41.647366256823084
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672700_Y4.6127e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 7,
+        "grid_col_west_to_east": 7,
+        "bounds_xy_m": [
+          672700.0,
+          4612700.0,
+          672800.0,
+          4612800.0
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.9261600469043348,
+              41.64734460235993
+            ],
+            [
+              -0.9249599708475107,
+              41.64732293537685
+            ],
+            [
+              -0.924931074903271,
+              41.64822306568807
+            ],
+            [
+              -0.9261311676425287,
+              41.648244733352094
+            ],
+            [
+              -0.9261600469043348,
+              41.64734460235993
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672800_Y4.6127e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 7,
+        "grid_col_west_to_east": 8,
+        "bounds_xy_m": [
+          672800.0,
+          4612700.0,
+          672900.0,
+          4612800.0
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.9249599708475107,
+              41.64732293537685
+            ],
+            [
+              -0.9237598961055247,
+              41.647301255873884
+            ],
+            [
+              -0.9237309834789206,
+              41.64820138550376
+            ],
+            [
+              -0.924931074903271,
+              41.64822306568807
+            ],
+            [
+              -0.9249599708475107,
+              41.64732293537685
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672900_Y4.6127e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 7,
+        "grid_col_west_to_east": 9,
+        "bounds_xy_m": [
+          672900.0,
+          4612700.0,
+          672999.9990000001,
+          4612800.0
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.9237598961055247,
+              41.647301255873884
+            ],
+            [
+              -0.922559834679861,
+              41.647279564068064
+            ],
+            [
+              -0.9225309053711289,
+              41.64817969301621
+            ],
+            [
+              -0.9237309834789206,
+              41.64820138550376
+            ],
+            [
+              -0.9237598961055247,
+              41.647301255873884
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672000_Y4.6128e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 8,
+        "grid_col_west_to_east": 0,
+        "bounds_xy_m": [
+          672000.0,
+          4612800.0,
+          672100.0,
+          4612900.0
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.9345318535710597,
+              41.64839605642917
+            ],
+            [
+              -0.9333317516486755,
+              41.6483744764082
+            ],
+            [
+              -0.933302971173314,
+              41.64927461132005
+            ],
+            [
+              -0.9345030897793708,
+              41.649296192019236
+            ],
+            [
+              -0.9345318535710597,
+              41.64839605642917
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672100_Y4.6128e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 8,
+        "grid_col_west_to_east": 1,
+        "bounds_xy_m": [
+          672100.0,
+          4612800.0,
+          672200.0,
+          4612900.0
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.9333317516486755,
+              41.6483744764082
+            ],
+            [
+              -0.9321316510358928,
+              41.64835288386667
+            ],
+            [
+              -0.9321028538769267,
+              41.64925301809992
+            ],
+            [
+              -0.933302971173314,
+              41.64927461132005
+            ],
+            [
+              -0.9333317516486755,
+              41.6483744764082
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672200_Y4.6128e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 8,
+        "grid_col_west_to_east": 2,
+        "bounds_xy_m": [
+          672200.0,
+          4612800.0,
+          672300.0,
+          4612900.0
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.9321316510358928,
+              41.64835288386667
+            ],
+            [
+              -0.9309315517334691,
+              41.648331278804626
+            ],
+            [
+              -0.9309027378909674,
+              41.64923141235888
+            ],
+            [
+              -0.9321028538769267,
+              41.64925301809992
+            ],
+            [
+              -0.9321316510358928,
+              41.64835288386667
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672300_Y4.6128e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 8,
+        "grid_col_west_to_east": 3,
+        "bounds_xy_m": [
+          672300.0,
+          4612800.0,
+          672400.0,
+          4612900.0
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.9309315517334691,
+              41.648331278804626
+            ],
+            [
+              -0.929731453742163,
+              41.64830966122211
+            ],
+            [
+              -0.929702623216195,
+              41.64920979409696
+            ],
+            [
+              -0.9309027378909674,
+              41.64923141235888
+            ],
+            [
+              -0.9309315517334691,
+              41.648331278804626
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672400_Y4.6128e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 8,
+        "grid_col_west_to_east": 4,
+        "bounds_xy_m": [
+          672400.0,
+          4612800.0,
+          672500.0,
+          4612900.0
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.929731453742163,
+              41.64830966122211
+            ],
+            [
+              -0.9285313570627325,
+              41.64828803111916
+            ],
+            [
+              -0.928502509853366,
+              41.649188163314236
+            ],
+            [
+              -0.929702623216195,
+              41.64920979409696
+            ],
+            [
+              -0.929731453742163,
+              41.64830966122211
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672500_Y4.6128e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 8,
+        "grid_col_west_to_east": 5,
+        "bounds_xy_m": [
+          672500.0,
+          4612800.0,
+          672600.0,
+          4612900.0
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.9285313570627325,
+              41.64828803111916
+            ],
+            [
+              -0.9273312616959347,
+              41.648266388495806
+            ],
+            [
+              -0.9273023978032394,
+              41.64916652001071
+            ],
+            [
+              -0.928502509853366,
+              41.649188163314236
+            ],
+            [
+              -0.9285313570627325,
+              41.64828803111916
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672600_Y4.6128e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 8,
+        "grid_col_west_to_east": 6,
+        "bounds_xy_m": [
+          672600.0,
+          4612800.0,
+          672700.0,
+          4612900.0
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.9273312616959347,
+              41.648266388495806
+            ],
+            [
+              -0.9261311676425287,
+              41.648244733352094
+            ],
+            [
+              -0.9261022870665729,
+              41.649144864186425
+            ],
+            [
+              -0.9273023978032394,
+              41.64916652001071
+            ],
+            [
+              -0.9273312616959347,
+              41.648266388495806
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672700_Y4.6128e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 8,
+        "grid_col_west_to_east": 7,
+        "bounds_xy_m": [
+          672700.0,
+          4612800.0,
+          672800.0,
+          4612900.0
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.9261311676425287,
+              41.648244733352094
+            ],
+            [
+              -0.924931074903271,
+              41.64822306568807
+            ],
+            [
+              -0.9249021776441244,
+              41.64912319584143
+            ],
+            [
+              -0.9261022870665729,
+              41.649144864186425
+            ],
+            [
+              -0.9261311676425287,
+              41.648244733352094
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672800_Y4.6128e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 8,
+        "grid_col_west_to_east": 8,
+        "bounds_xy_m": [
+          672800.0,
+          4612800.0,
+          672900.0,
+          4612900.0
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.924931074903271,
+              41.64822306568807
+            ],
+            [
+              -0.9237309834789206,
+              41.64820138550376
+            ],
+            [
+              -0.9237020695366519,
+              41.64910151497577
+            ],
+            [
+              -0.9249021776441244,
+              41.64912319584143
+            ],
+            [
+              -0.924931074903271,
+              41.64822306568807
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672900_Y4.6128e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 8,
+        "grid_col_west_to_east": 9,
+        "bounds_xy_m": [
+          672900.0,
+          4612800.0,
+          672999.9990000001,
+          4612900.0
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.9237309834789206,
+              41.64820138550376
+            ],
+            [
+              -0.9225309053711289,
+              41.64817969301621
+            ],
+            [
+              -0.9225019747459743,
+              41.64907982180647
+            ],
+            [
+              -0.9237020695366519,
+              41.64910151497577
+            ],
+            [
+              -0.9237309834789206,
+              41.64820138550376
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672000_Y4.6129e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 9,
+        "grid_col_west_to_east": 0,
+        "bounds_xy_m": [
+          672000.0,
+          4612900.0,
+          672100.0,
+          4612999.999
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.9345030897793708,
+              41.649296192019236
+            ],
+            [
+              -0.933302971173314,
+              41.64927461132005
+            ],
+            [
+              -0.933274189676106,
+              41.65017473707284
+            ],
+            [
+              -0.9344743249664276,
+              41.650196318450256
+            ],
+            [
+              -0.9345030897793708,
+              41.649296192019236
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672100_Y4.6129e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 9,
+        "grid_col_west_to_east": 1,
+        "bounds_xy_m": [
+          672100.0,
+          4612900.0,
+          672200.0,
+          4612999.999
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.933302971173314,
+              41.64927461132005
+            ],
+            [
+              -0.9321028538769267,
+              41.64925301809992
+            ],
+            [
+              -0.932074055695524,
+              41.65015314317408
+            ],
+            [
+              -0.933274189676106,
+              41.65017473707284
+            ],
+            [
+              -0.933302971173314,
+              41.64927461132005
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672200_Y4.6129e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 9,
+        "grid_col_west_to_east": 2,
+        "bounds_xy_m": [
+          672200.0,
+          4612900.0,
+          672300.0,
+          4612999.999
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.9321028538769267,
+              41.64925301809992
+            ],
+            [
+              -0.9309027378909674,
+              41.64923141235888
+            ],
+            [
+              -0.930873923025438,
+              41.65013153675403
+            ],
+            [
+              -0.932074055695524,
+              41.65015314317408
+            ],
+            [
+              -0.9321028538769267,
+              41.64925301809992
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672300_Y4.6129e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 9,
+        "grid_col_west_to_east": 3,
+        "bounds_xy_m": [
+          672300.0,
+          4612900.0,
+          672400.0,
+          4612999.999
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.9309027378909674,
+              41.64923141235888
+            ],
+            [
+              -0.929702623216195,
+              41.64920979409696
+            ],
+            [
+              -0.9296737916666072,
+              41.65010991781272
+            ],
+            [
+              -0.930873923025438,
+              41.65013153675403
+            ],
+            [
+              -0.9309027378909674,
+              41.64923141235888
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672400_Y4.6129e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 9,
+        "grid_col_west_to_east": 4,
+        "bounds_xy_m": [
+          672400.0,
+          4612900.0,
+          672500.0,
+          4612999.999
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.929702623216195,
+              41.64920979409696
+            ],
+            [
+              -0.928502509853366,
+              41.649188163314236
+            ],
+            [
+              -0.9284736616197894,
+              41.65008828635018
+            ],
+            [
+              -0.9296737916666072,
+              41.65010991781272
+            ],
+            [
+              -0.929702623216195,
+              41.64920979409696
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672500_Y4.6129e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 9,
+        "grid_col_west_to_east": 5,
+        "bounds_xy_m": [
+          672500.0,
+          4612900.0,
+          672600.0,
+          4612999.999
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.928502509853366,
+              41.649188163314236
+            ],
+            [
+              -0.9273023978032394,
+              41.64916652001071
+            ],
+            [
+              -0.9272735328857428,
+              41.65006664236646
+            ],
+            [
+              -0.9284736616197894,
+              41.65008828635018
+            ],
+            [
+              -0.928502509853366,
+              41.649188163314236
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672600_Y4.6129e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 9,
+        "grid_col_west_to_east": 6,
+        "bounds_xy_m": [
+          672600.0,
+          4612900.0,
+          672700.0,
+          4612999.999
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.9273023978032394,
+              41.64916652001071
+            ],
+            [
+              -0.9261022870665729,
+              41.649144864186425
+            ],
+            [
+              -0.9260734054652247,
+              41.65004498586161
+            ],
+            [
+              -0.9272735328857428,
+              41.65006664236646
+            ],
+            [
+              -0.9273023978032394,
+              41.64916652001071
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672700_Y4.6129e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 9,
+        "grid_col_west_to_east": 7,
+        "bounds_xy_m": [
+          672700.0,
+          4612900.0,
+          672800.0,
+          4612999.999
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.9261022870665729,
+              41.649144864186425
+            ],
+            [
+              -0.9249021776441244,
+              41.64912319584143
+            ],
+            [
+              -0.9248732793589941,
+              41.650023316835636
+            ],
+            [
+              -0.9260734054652247,
+              41.65004498586161
+            ],
+            [
+              -0.9261022870665729,
+              41.649144864186425
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672800_Y4.6129e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 9,
+        "grid_col_west_to_east": 8,
+        "bounds_xy_m": [
+          672800.0,
+          4612900.0,
+          672900.0,
+          4612999.999
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.9249021776441244,
+              41.64912319584143
+            ],
+            [
+              -0.9237020695366519,
+              41.64910151497577
+            ],
+            [
+              -0.9236731545678083,
+              41.6500016352886
+            ],
+            [
+              -0.9248732793589941,
+              41.650023316835636
+            ],
+            [
+              -0.9249021776441244,
+              41.64912319584143
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "tile_id": "EPSG25830_L100_X672900_Y4.6129e+06",
+        "parent_asset_id": "pnoa:2023:672-4613:NPC02",
+        "grid_row_south_to_north": 9,
+        "grid_col_west_to_east": 9,
+        "bounds_xy_m": [
+          672900.0,
+          4612900.0,
+          672999.9990000001,
+          4612999.999
+        ],
+        "tile_size_m": 100.0,
+        "content_status": "extent_only_not_decoded",
+        "point_count": null,
+        "capture_coverage": "unknown"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.9237020695366519,
+              41.64910151497577
+            ],
+            [
+              -0.9225019747459743,
+              41.64907982180647
+            ],
+            [
+              -0.9224730430936527,
+              41.64997994143755
+            ],
+            [
+              -0.9236731545678083,
+              41.6500016352886
+            ],
+            [
+              -0.9237020695366519,
+              41.64910151497577
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,106 @@
+﻿C:\Proyects\zaragoza-urban-mapping\.venv\Scripts\python.exe : test_dense_plan_adds_mvs_steps 
+(test_colmap_pipeline.ColmapPipelineTests.test_dense_plan_adds_mvs_steps) ... ok
+En línea: 2 Carácter: 1
++ C:\Proyects\zaragoza-urban-mapping\.venv\Scripts\python.exe -m unitte ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (test_dense_plan...s_steps) ... ok:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+test_invalid_camera_and_matching_rejected 
+(test_colmap_pipeline.ColmapPipelineTests.test_invalid_camera_and_matching_rejected) ... ok
+test_runner_executes_in_order (test_colmap_pipeline.ColmapPipelineTests.test_runner_executes_in_order) ... ok
+test_sparse_sequential_plan (test_colmap_pipeline.ColmapPipelineTests.test_sparse_sequential_plan) ... ok
+test_reads_las_12_header_and_coordinate_system_wkt_vlr 
+(test_las_header.LasHeaderTests.test_reads_las_12_header_and_coordinate_system_wkt_vlr) ... ok
+test_reads_las_14_extended_point_count (test_las_header.LasHeaderTests.test_reads_las_14_extended_point_count) ... ok
+test_record_2111_is_marked_as_math_transform_wkt 
+(test_las_header.LasHeaderTests.test_record_2111_is_marked_as_math_transform_wkt) ... ok
+test_rejects_bad_signature_and_truncated_vlr 
+(test_las_header.LasHeaderTests.test_rejects_bad_signature_and_truncated_vlr) ... ok
+test_rejects_non_finite_scale (test_las_header.LasHeaderTests.test_rejects_non_finite_scale) ... ok
+test_reports_absent_crs_vlr_without_inventing_crs 
+(test_las_header.LasHeaderTests.test_reports_absent_crs_vlr_without_inventing_crs) ... ok
+test_create_validate_apply_delta (test_map_delta.MapDeltaTests.test_create_validate_apply_delta) ... ok
+test_existing_destination_is_not_overwritten 
+(test_map_delta.MapDeltaTests.test_existing_destination_is_not_overwritten) ... ok
+test_rejects_wrong_base (test_map_delta.MapDeltaTests.test_rejects_wrong_base) ... ok
+test_tampered_payload_detected (test_map_delta.MapDeltaTests.test_tampered_payload_detected) ... ok
+test_create_add_finalize_and_validate (test_map_package.MapPackageTests.test_create_add_finalize_and_validate) ... ok
+test_finalized_release_is_immutable (test_map_package.MapPackageTests.test_finalized_release_is_immutable) ... ok
+test_rejects_duplicate_and_unsafe_tile_ids 
+(test_map_package.MapPackageTests.test_rejects_duplicate_and_unsafe_tile_ids) ... ok
+test_release_manifest_and_file_checksums_are_written 
+(test_map_package.MapPackageTests.test_release_manifest_and_file_checksums_are_written) ... ok
+test_tampered_tile_is_detected (test_map_package.MapPackageTests.test_tampered_tile_is_detected) ... ok
+test_audit_checks_local_files_and_hashes 
+(test_pnoa_inventory.PnoaInventoryTests.test_audit_checks_local_files_and_hashes) ... ok
+test_audit_detects_duplicate_ids_and_duplicate_filenames 
+(test_pnoa_inventory.PnoaInventoryTests.test_audit_detects_duplicate_ids_and_duplicate_filenames) ... ok
+test_preserves_inventory_rows_for_other_mounts 
+(test_pnoa_inventory.PnoaInventoryTests.test_preserves_inventory_rows_for_other_mounts) ... ok
+test_scanner_creates_missing_root_and_is_idempotent_for_generated_notes 
+(test_pnoa_inventory.PnoaInventoryTests.test_scanner_creates_missing_root_and_is_idempotent_for_generated_notes) ... ok
+test_scans_hashes_and_preserves_provenance_fields 
+(test_pnoa_inventory.PnoaInventoryTests.test_scans_hashes_and_preserves_provenance_fields) ... ok
+test_chunked_decoder_failure_does_not_publish_partial_folder 
+(test_pnoa_laz_analysis.PnoaLazAnalysisTests.test_chunked_decoder_failure_does_not_publish_partial_folder) ... ok
+test_chunked_decoder_publishes_products_after_all_validations 
+(test_pnoa_laz_analysis.PnoaLazAnalysisTests.test_chunked_decoder_publishes_products_after_all_validations) ... 
+C:\Proyects\zaragoza-urban-mapping\.venv\Lib\site-packages\rasterio\transform.py:178: PendingDeprecationWarning: Use 
+`@` matmul instead of `*` mul operator for matrix multiplication
+  return Affine.translation(west, north) * Affine.scale(xsize, -ysize)
+ok
+test_decoded_points_must_stay_inside_header_bounds 
+(test_pnoa_laz_analysis.PnoaLazAnalysisTests.test_decoded_points_must_stay_inside_header_bounds) ... ok
+test_decoded_return_histogram_must_match_extended_header 
+(test_pnoa_laz_analysis.PnoaLazAnalysisTests.test_decoded_return_histogram_must_match_extended_header) ... ok
+test_decoder_parameter_validation_precedes_optional_dependencies 
+(test_pnoa_laz_analysis.PnoaLazAnalysisTests.test_decoder_parameter_validation_precedes_optional_dependencies) ... ok
+test_density_grid_uses_partial_edge_cell_area 
+(test_pnoa_laz_analysis.PnoaLazAnalysisTests.test_density_grid_uses_partial_edge_cell_area) ... ok
+test_geojson_footprint_is_written_in_geographic_crs 
+(test_pnoa_laz_analysis.PnoaLazAnalysisTests.test_geojson_footprint_is_written_in_geographic_crs) ... ok
+test_header_audit_interprets_wkt_and_keeps_vertical_separate 
+(test_pnoa_laz_analysis.PnoaLazAnalysisTests.test_header_audit_interprets_wkt_and_keeps_vertical_separate) ... ok
+test_pnoa_filename_parsing (test_pnoa_laz_analysis.PnoaLazAnalysisTests.test_pnoa_filename_parsing) ... ok
+test_source_symlink_is_rejected (test_pnoa_laz_analysis.PnoaLazAnalysisTests.test_source_symlink_is_rejected) ... ERROR
+test_subtile_grid_creates_expected_cells_and_marks_them_unverified 
+(test_pnoa_laz_analysis.PnoaLazAnalysisTests.test_subtile_grid_creates_expected_cells_and_marks_them_unverified) ... ok
+test_ground_dem_filters_ground_class (test_pnoa_processing.PnoaProcessingTests.test_ground_dem_filters_ground_class) 
+... ok
+test_preview_plan_has_voxel_and_explicit_reprojection 
+(test_pnoa_processing.PnoaProcessingTests.test_preview_plan_has_voxel_and_explicit_reprojection) ... ok
+test_rejects_bad_bounds_and_existing_output 
+(test_pnoa_processing.PnoaProcessingTests.test_rejects_bad_bounds_and_existing_output) ... ok
+test_runner_writes_pipeline_and_checks_output 
+(test_pnoa_processing.PnoaProcessingTests.test_runner_writes_pipeline_and_checks_output) ... ok
+test_split_requires_pattern (test_pnoa_processing.PnoaProcessingTests.test_split_requires_pattern) ... ok
+test_append_and_finalize (test_ucp.UcpLifecycleTests.test_append_and_finalize) ... ok
+test_create_and_validate_incomplete_session (test_ucp.UcpLifecycleTests.test_create_and_validate_incomplete_session) 
+... ok
+test_device_clock_requires_explicit_end_timestamp 
+(test_ucp.UcpLifecycleTests.test_device_clock_requires_explicit_end_timestamp) ... ok
+test_empty_session_cannot_be_finalized (test_ucp.UcpLifecycleTests.test_empty_session_cannot_be_finalized) ... ok
+test_non_monotonic_timestamps_are_rejected (test_ucp.UcpLifecycleTests.test_non_monotonic_timestamps_are_rejected) ... 
+ok
+test_path_traversal_is_rejected (test_ucp.UcpLifecycleTests.test_path_traversal_is_rejected) ... ok
+test_tampering_is_detected (test_ucp.UcpLifecycleTests.test_tampering_is_detected) ... ok
+test_unindexed_frame_prevents_closure (test_ucp.UcpLifecycleTests.test_unindexed_frame_prevents_closure) ... ok
+
+======================================================================
+ERROR: test_source_symlink_is_rejected (test_pnoa_laz_analysis.PnoaLazAnalysisTests.test_source_symlink_is_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Proyects\zaragoza-urban-mapping\tests\python\test_pnoa_laz_analysis.py", line 266, in 
+test_source_symlink_is_rejected
+    link.symlink_to(real)
+  File "C:\Program Files\Python311\Lib\pathlib.py", line 1198, in symlink_to
+    os.symlink(target, self, target_is_directory)
+OSError: [WinError 1314] El cliente no dispone de un privilegio requerido: 
+'C:\\Users\\juanl\\AppData\\Local\\Temp\\tmp5d0nyh2r\\source.las' -> 
+'C:\\Users\\juanl\\AppData\\Local\\Temp\\tmp5d0nyh2r\\linked.las'
+
+----------------------------------------------------------------------
+Ran 48 tests in 4.188s
+
+FAILED (errors=1)

@@ -1,0 +1,157 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/urban-zaragoza/schemas/map/map-manifest.schema.json",
+  "title": "UrbanMap release manifest",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "project_id",
+    "release_id",
+    "version",
+    "created_utc",
+    "crs",
+    "tile_scheme",
+    "minimum_reader_version",
+    "tiles",
+    "integrity"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.1.0"
+    },
+    "project_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "release_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "version": {
+      "type": "string"
+    },
+    "created_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "crs": {
+      "type": "object",
+      "required": [
+        "horizontal_epsg",
+        "vertical_datum",
+        "units"
+      ],
+      "properties": {
+        "horizontal_epsg": {
+          "type": "integer"
+        },
+        "vertical_datum": {
+          "type": "string"
+        },
+        "units": {
+          "const": "metre"
+        }
+      },
+      "additionalProperties": false
+    },
+    "tile_scheme": {
+      "type": "object",
+      "required": [
+        "scheme_id",
+        "tile_size_m",
+        "grid_origin"
+      ],
+      "properties": {
+        "scheme_id": {
+          "type": "string"
+        },
+        "tile_size_m": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "grid_origin": {
+          "type": "object",
+          "required": [
+            "easting_m",
+            "northing_m"
+          ],
+          "properties": {
+            "easting_m": {
+              "type": "number"
+            },
+            "northing_m": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
+        "level_semantics": {
+          "type": "string"
+        },
+        "boundary_rule": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "description": {
+      "type": "string"
+    },
+    "minimum_reader_version": {
+      "type": "string"
+    },
+    "integrity": {
+      "type": "object",
+      "required": [
+        "algorithm",
+        "checksum_file",
+        "verified"
+      ],
+      "properties": {
+        "algorithm": {
+          "const": "SHA-256"
+        },
+        "checksum_file": {
+          "type": "string",
+          "minLength": 1
+        },
+        "verified": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "tiles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "tile_id",
+          "relative_path",
+          "sha256",
+          "layers"
+        ],
+        "properties": {
+          "tile_id": {
+            "type": "string"
+          },
+          "relative_path": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-fA-F0-9]{64}$"
+          },
+          "layers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

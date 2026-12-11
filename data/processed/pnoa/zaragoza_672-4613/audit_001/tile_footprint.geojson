@@ -1,0 +1,46 @@
+{
+  "type": "FeatureCollection",
+  "name": "pnoa_tile_footprint",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "asset_id": "pnoa:2023:672-4613:NPC02",
+        "source_filename": "PNOA_2023_ARA_672-4613_H30_NPC02.laz",
+        "horizontal_crs": "EPSG:25830",
+        "point_count_header": 9084799,
+        "mean_density_points_m2": 9.084817169626117,
+        "classification_product": "NPC02",
+        "vertical_reference_note": "orthometric heights; EGM2008-REDNAP",
+        "point_records_decoded": false
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.9347619167919706,
+              41.64119496603107
+            ],
+            [
+              -0.9227623029869508,
+              41.64097865700987
+            ],
+            [
+              -0.9224730430936527,
+              41.64997994143755
+            ],
+            [
+              -0.9344743249664276,
+              41.650196318450256
+            ],
+            [
+              -0.9347619167919706,
+              41.64119496603107
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

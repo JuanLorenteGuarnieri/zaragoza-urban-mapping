@@ -1,0 +1,10 @@
+﻿cmake : CMake Error: CMake was unable to find a build program corresponding to "Ninja".  CMAKE_MAKE_PROGRAM is not 
+set.  You probably need to select a different build tool.
+En línea: 2 Carácter: 1
++ cmake -S "C:\Proyects\zaragoza-urban-mapping" -B "C:\Proyects\zaragoz ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (CMake Error: CM...ent build tool.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+CMake Error: CMAKE_CXX_COMPILER not set, after EnableLanguage
+-- Configuring incomplete, errors occurred!

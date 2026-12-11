@@ -1,0 +1,40 @@
+{
+  "profile_id": "walk-capture-dev-01",
+  "profile_version": "0.1.0",
+  "description": "Experimental profile; values must be confirmed on the target device.",
+  "camera": {
+    "camera_id": null,
+    "resolution": { "width": null, "height": null },
+    "target_tracking_fps": 12,
+    "keyframe_image_format": "JPEG",
+    "jpeg_quality": 95,
+    "lock_lens_configuration": true,
+    "lock_focus_when_supported": true,
+    "record_exposure_metadata": true
+  },
+  "tracking": {
+    "enabled": false,
+    "implementation": "NOT_SELECTED",
+    "preserve_non_keyframe_observations": true
+  },
+  "keyframe_policy": {
+    "enabled": false,
+    "minimum_time_between_keyframes_ms": null,
+    "maximum_time_between_keyframes_ms": null,
+    "baseline_range_m_experimental": [0.3, 1.5],
+    "target_overlap_range_experimental": [0.7, 0.8],
+    "forced_capture_events": ["corner", "intersection", "facade_change", "manual"]
+  },
+  "sensors": {
+    "record_accelerometer": true,
+    "record_gyroscope": true,
+    "record_gnss": true,
+    "requested_imu_rate_hz": null,
+    "note": "Null means use measured/native availability; never assume a target rate."
+  },
+  "storage": {
+    "minimum_free_space_mb": 2048,
+    "flush_interval_seconds": 5,
+    "calculate_sha256": true
+  }
+}
